@@ -232,3 +232,21 @@ body.pg { margin: 0; font-family: var(--kr); color: var(--ink); }
     .wd-hero { height: auto; padding-bottom: 60px; } .wd-fan, .wd-flag { display: none; }
     .wd-grid { grid-template-columns: 1fr; } .wd-grid article { min-height: 0; } .wd-sec { padding-top: 72px; }
 }
+
+/* ── [13주차] 동시 신청 실험 화면 /rush.html ── */
+.rush { max-width: 1040px; margin: 0 auto; padding: 48px 24px 80px; font-family: var(--kr); color: var(--ink); }
+.rush h1 { margin: 10px 0 6px; font-size: 36px; font-weight: 900; } .rush h1 small { font-family: "Inter", sans-serif; font-size: 16px; color: var(--teal-text); margin-left: 6px; }
+.rush-lead { color: var(--body); margin-bottom: 24px; line-height: 1.7; } .rush-lead code { background: var(--surface); padding: 1px 6px; border-radius: 6px; }
+.rush-form { display: grid; grid-template-columns: 1.4fr 1.2fr .6fr auto; gap: 12px; align-items: end; padding: 18px; border-radius: 16px; background: var(--surface); }
+.rush-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--charcoal); }
+.rush-form input, .rush-form select { height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: var(--white); }
+.rush-form .chk { grid-column: 1 / -2; display: flex; align-items: center; gap: 8px; font-weight: 500; } .rush-form .chk input { height: auto; }
+.rush-form button { height: 42px; grid-row: 1; grid-column: 4; }
+.rush-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+.rush-sum div { padding: 16px; border-radius: 14px; background: var(--teal-tint); text-align: center; }
+.rush-sum div.err { background: #FDE7E7; } .rush-sum b { display: block; font-family: "Inter", sans-serif; font-size: 34px; font-weight: 900; }
+.rush-sum span { font-size: 13px; color: var(--body); }
+.rush-table { margin-top: 12px; font-size: 13px; } .rush-table td { padding: 8px 12px; }
+.rush-table tr.s2 .st { color: var(--teal-text); font-weight: 700; } .rush-table tr.s4 .st { color: #C77700; font-weight: 700; }
+.rush-table tr.s5 .st, .rush-table tr.s0 .st { color: #D23B3B; font-weight: 700; } .rush-table tr.s5 { background: #FFF5F5; }
+@media (max-width: 800px) { .rush-form { grid-template-columns: 1fr; } .rush-form button, .rush-form .chk { grid-column: auto; grid-row: auto; } .rush-sum { grid-template-columns: 1fr 1fr; } }

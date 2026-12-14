@@ -37,7 +37,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 | [10주차](#10주차--페이징-검색과-댓글) | ✅ 페이징 + 검색 + 댓글 완료 | ⬜ 내가 쓴 글 페이징 · 작성자 검색 |
 | [11주차](#11주차--파일-업로드--신청-바구니와-트랜잭션) | ✅ 파일 업로드 + 신청 바구니 + 트랜잭션 완료 | ⬜ 신청 취소 & 신청자가 있는 모집글 삭제 정리 |
 | [12주차](#12주차--websocket-실시간-알림) | ✅ WebSocket 실시간 알림 완료 | ⬜ 신청 취소도 실시간 & 댓글 알림 |
-| [13주차](#13주차--동시성-제어와-선착순-신청) | ⬜ 동시성 제어 + 선착순 신청 (진행 예정) | ⬜ 잠그는 순서 & Postman 동시 요청 |
+| [13주차](#13주차--동시성-제어와-선착순-신청) | ✅ 동시성 제어 + 선착순 신청 완료 | ⬜ 잠그는 순서 & Postman 동시 요청 |
 | [디자인](#화면-디자인-통일-피그마--코드) | ✅ 피그마 와이어프레임 v1 → 전체 화면 | — |
 
 ---
@@ -341,15 +341,48 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 ---
 
 ## 13주차 · 동시성 제어와 선착순 신청
-- [ ] 동시성 제어 + 선착순 신청 — **진행 예정** (13주차 제공코드 `rush.html` · `rush.js` · `13주차_동시성테스트.sql` 필요)
-- [ ] 연습문제 : 잠그는 순서 & Postman 동시 요청
+<img src="docs/images/w13-rush.jpg" width="100%" alt="동시 신청 실험 화면 - 정원 5 에 30명 동시, 성공 5 거절 25 서버 오류 0">
 
-**배울 내용 (교안 미리 보기)**
-- 혼자 누르면 정상인데 30명이 **동시에** 누르면 정원을 넘겨 신청되는 문제 (티켓팅 · 수강신청과 같은 상황).
-- 신청 API `POST /api/enrollments` 와 정원 마감 · 이미 신청 → **409 Conflict** 응답.
-- 모집글을 잠그고(잠금) 확인 → 저장하는 순서로 중복 · 초과 신청 막기, DB 확인 쿼리로 결과 검증.
+> 정원 5 인 모집글 E 에 서로 다른 회원 30명이 같은 순간 신청 → 잠금 + UNIQUE 를 넣은 뒤에는 **성공 5 · 거절 25 · 서버 오류 0**
 
-> 11주차의 "확인 후 저장" 코드는 한 명씩 누를 때만 안전하다는 걸 12주차까지 테스트하며 느꼈다. 13주차에서 동시에 30명을 보내 실제로 정원이 넘치는지 먼저 확인하고, 잠금을 넣은 뒤 다시 비교해 볼 계획이다.
+- [x] 단계 1 : 신청 API `POST /api/enrollments?postIds=` (Basic 인증), 정원 마감 · 이미 신청 · 일반 글 → **409 Conflict**
+- [x] 단계 2 : 동시 신청 실험 화면 `/rush.html` 로 30명 동시 신청 → 문제 4가지 재현
+- [x] 단계 3 : 비관적 잠금 `@Lock(PESSIMISTIC_WRITE)` → `SELECT ... FOR UPDATE` (정원 · 숫자 · 500 해결)
+- [x] 단계 4 : `@UniqueConstraint(member_id, post_id)` + `DataIntegrityViolationException` → 409 (중복 해결)
+- [ ] 연습문제 : 잠그는 순서 & Postman 동시 요청 — 고치기 전 상태 재현까지 (아래 표), 코드에 TODO 로 자리 표시
+
+**배운 내용**
+- 신청 코드는 **읽기 → 검사 → 저장**인데, 두 요청이 동시에 읽으면 둘 다 "남은 자리 1"을 보고 통과한다 (경쟁 상태).
+- 비관적 잠금은 읽을 때 행을 잠가서 뒤에 온 요청을 줄 세운다. 대가는 기다림이라 잠근 동안의 일은 짧게 (메일 · 파일은 12주차처럼 커밋 뒤에).
+- MySQL 기본(REPEATABLE READ)에서 보통 SELECT 는 "처음 찍은 사진"을 본다. 잠근 행(모집글)만 최신이라, 다른 표(신청 내역) 검사는 UNIQUE 제약으로 막아야 한다.
+- 정원은 잠금이, 중복은 UNIQUE 가 지킨다. 코드 검사(`existsBy`)는 친절한 안내, DB 제약은 마지막 방어선.
+
+**어려웠던 점**
+- 교안의 제공 코드(`rush.html` · `rush.js` · 테스트 SQL)가 내 컴퓨터에 없었다.
+- 잠금을 넣었는데도 user01 이 5번 동시에 누르면 **5번 모두 성공**했다. 줄을 섰는데 왜 앞사람의 신청이 안 보이는지 이해하기 어려웠다.
+- UNIQUE 를 넣고 다시 시작했는데, 실험에서 생긴 중복 줄이 남아 있으면 제약이 **오류 없이 조용히** 안 만들어진다.
+
+**해결 방법**
+- 교안의 화면 설명(모집글 번호 · 누가 · 요청 수 · 결과)대로 [rush.html](src/main/resources/static/rush.html) · [rush.js](src/main/resources/static/js/rush.js) 를 직접 만들고, 테스트 SQL 도 ① ~ ⑤ 순서 그대로 [docs/sql/13주차_동시성테스트.sql](docs/sql/13%EC%A3%BC%EC%B0%A8_%EB%8F%99%EC%8B%9C%EC%84%B1%ED%85%8C%EC%8A%A4%ED%8A%B8.sql) 로 작성했다. (테스트 회원 비밀번호는 새로 만든 BCrypt 해시)
+- 스냅숏 읽기 때문이라는 걸 알고 UNIQUE 제약을 추가했다. 위반 예외를 `IllegalStateException` 으로 바꿔 던져서 API 는 409, 바구니 화면은 빨간 안내가 되게 했다.
+- 재시작 전에 SQL ④ 로 초기화하고, 전체 표에도 중복이 없는지 먼저 확인한 뒤 SQL ⑤ 로 제약이 생겼는지 확인했다 (`alter table enrollments add constraint ... unique (member_id, post_id)`).
+
+**앞으로 해 볼 것** : 연습문제 ① 잠그는 순서 (모두 번호 순으로 잠그기), 서버가 여러 대일 때를 위한 조건부 UPDATE · 분산 잠금 비교.
+
+**소스** : [EnrollmentApiController.java](src/main/java/com/example/demo/controller/EnrollmentApiController.java) · [ApiExceptionHandler.java](src/main/java/com/example/demo/controller/ApiExceptionHandler.java) · [PostRepository.java](src/main/java/com/example/demo/model/repository/PostRepository.java) · [EnrollmentService.java](src/main/java/com/example/demo/model/service/EnrollmentService.java) · [Enrollment.java](src/main/java/com/example/demo/model/domain/Enrollment.java)
+
+### 13주차 테스트 결과 (모집글 D 정원 1 · E 정원 5, 실험마다 SQL ④ 초기화)
+| 단계 | 실험 | 성공 | 409 | 500 | DB 신청인원 · 실제 · 중복 |
+|---|---|---|---|---|---|
+| 1 | Postman 한 번씩 : E · 같은 요청 · D · D(user02) · 일반 글 · 인증 없음 | 200 · — | 이미 신청 · 정원 마감 · 모집글 아님 | — | 401 (인증 없음) |
+| 2 잠금 없음 | D 에 30명 | 3 | 26 ~ 27 | 0 ~ 1 | 1 · **3** · 0 (정원 1 에 3명) |
+| 2 잠금 없음 | E 에 30명 | 8 ~ 9 | 15 | 6 ~ 7 | 5 · **8 ~ 9** · 0 (숫자 불일치, 로그 `Deadlock found`) |
+| 2 잠금 없음 | E 에 user01 혼자 5번 | 2 | 0 | 3 | 1 · 2 · **1** (중복) |
+| 3 FOR UPDATE | D 에 30명 / E 에 30명 | 1 / 5 | 29 / 25 | **0** | 1 · 1 · 0 / 5 · 5 · 0 |
+| 3 FOR UPDATE | E 에 user01 혼자 5번 | **5** | 0 | 0 | 5 · 5 · **4** (스냅숏 읽기 → 아직 중복) |
+| 4 + UNIQUE | D 에 30명 / E 에 30명 | 1 / 5 | 29 / 25 | 0 | 1 · 1 · 0 / 5 · 5 · 0 |
+| 4 + UNIQUE | E 에 user01 혼자 5번 | **1** | 4 "이미 신청" | 0 | 1 · 1 · **0** |
+| 연습 ① 고치기 전 | F,G 함께 30명 (짝수 번째는 G,F) | 15 ~ 17 | 0 | **13 ~ 15** | 교착 상태 → 잠그는 순서를 맞추면 해결 예정 |
 
 ---
 

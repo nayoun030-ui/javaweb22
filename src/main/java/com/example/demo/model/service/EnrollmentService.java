@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.model.domain.Enrollment;
@@ -40,9 +41,14 @@ public class EnrollmentService {
         }
         Member member = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("회원이 존재하지 않습니다."));
+        // [13주차 연습문제 ①] 잠그는 순서 : F,G 와 G,F 가 섞여 오면 서로의 잠금을 기다리다 교착 상태 (실측 30명 중 13 ~ 15명 500)
+        //   → 모두 같은 순서(번호 순)로 잠그면 교착이 없다. 아래 for 문이 돌기 전에 postIds 를 정렬된 모음으로 바꿔 보세요. (힌트 : TreeSet)
         for (Long postId : postIds) {
-            Post post = postRepository.findById(postId)
+            Post post = postRepository.findByIdForUpdate(postId) // [13주차] 단계 3 : 잠그고 읽는다 (다른 신청은 줄 서서 기다린다)
                     .orElseThrow(() -> new IllegalStateException("삭제된 모집글이 바구니에 있습니다."));
+            if (!post.isRecruit()) { // [13주차] 단계 1 : API 는 화면(담기 버튼)을 거치지 않는다 → 서버에서 다시 검사
+                throw new IllegalStateException("모집글이 아닙니다 : " + post.getTitle());
+            }
             if (enrollmentRepository.existsByMemberAndPost(member, post)) {
                 throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle());
             }
@@ -53,7 +59,11 @@ public class EnrollmentService {
             enrollment.setMember(member);
             enrollment.setPost(post);
             enrollment.setCreatedAt(LocalDateTime.now());
-            enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
+            try {
+                enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
+            } catch (DataIntegrityViolationException e) { // [13주차] 단계 4 : UNIQUE 위반 = 같은 신청이 동시에 들어왔다
+                throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle()); // → 롤백 · 409 · 바구니는 빨간 안내
+            }
 
             post.setAppliedCount(post.getAppliedCount() + 1);
             postRepository.save(post); // ② UPDATE 신청 인원 + 1 (트랜잭션 안에서는 없어도 변경 감지로 UPDATE)

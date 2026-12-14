@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>동시 신청 실험 | 13주차</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="/css/nayeon-v1.css" rel="stylesheet">
+    <link href="/css/board-v1.css" rel="stylesheet">
+    <link href="/css/pages-v1.css" rel="stylesheet">
+</head>
+<body class="pg">
+    <!-- [13주차] 단계 0 : 동시 신청 실험 화면 — 교안 제공 파일이 없어 같은 기능으로 직접 작성
+         여러 회원(user01 ~ user30, Basic 인증)이 POST /api/enrollments 를 "같은 순간" 보낸다 -->
+    <main class="rush">
+        <a href="/board" class="wd-back">← 게시판으로</a>
+        <h1>동시 신청 실험 <small>RUSH</small></h1>
+        <p class="rush-lead">혼자 누르면 정상인 신청이, 여러 명이 동시에 누르면 어떻게 되는지 확인한다.
+            테스트 회원 · 모집글은 <code>docs/sql/13주차_동시성테스트.sql</code> ① · ② 로 만든다.</p>
+
+        <form id="rushForm" class="rush-form">
+            <label>모집글 번호 <input name="postIds" placeholder="예) 131 또는 132,133" required></label>
+            <label>누가
+                <select name="who">
+                    <option value="many">서로 다른 회원 (user01 ~)</option>
+                    <option value="one">user01 혼자 여러 번</option>
+                </select>
+            </label>
+            <label>요청 수 <input name="count" type="number" min="1" max="30" value="30"></label>
+            <label class="chk"><input name="reverse" type="checkbox"> 짝수 번째는 번호를 거꾸로 (연습문제 ① 잠그는 순서)</label>
+            <button class="bd-btn">동시에 보내기</button>
+        </form>
+
+        <section class="rush-sum" id="sum" hidden>
+            <div><b id="ok">0</b><span>200 성공</span></div>
+            <div><b id="conflict">0</b><span>409 거절</span></div>
+            <div class="err"><b id="err">0</b><span>500 서버 오류</span></div>
+            <div><b id="ms">0</b><span>걸린 시간 (ms)</span></div>
+        </section>
+
+        <table class="bd-table rush-table">
+            <thead><tr><th>도착</th><th>회원</th><th>모집글</th><th>상태</th><th>응답</th><th>ms</th></tr></thead>
+            <tbody id="rows"></tbody>
+        </table>
+    </main>
+    <script src="/js/rush.js"></script>
+</body>
+</html>
