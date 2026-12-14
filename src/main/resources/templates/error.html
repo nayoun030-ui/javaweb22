@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${status ?: '오류'} 오류|">오류</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
+</head>
+<body class="pg">
+    <!-- 공통 오류 화면 : error/403 · 404 · 413 처럼 전용 화면이 없는 나머지 (400 · 405 · 500 …)
+         스프링(BasicErrorController)이 error/{번호}.html → error.html 순서로 찾는다. Whitelabel 대신 이 화면 -->
+    <main class="space" th:with="server=${status != null and status >= 500}">
+        <div class="space-art"><img class="char" th:src="@{/images/character-voxel.svg}" alt=""></div>
+        <div class="space-text">
+            <h1 th:text="${server} ? '잠시 문제가 생겼어요' : '요청을 처리할 수 없어요'">요청을 처리할 수 없어요</h1>
+            <p class="space-num" th:text="${status}">400</p>
+            <p th:if="${server}">서버에서 오류가 났어요.<br>잠시 뒤에 다시 시도해 주세요.</p>
+            <p th:unless="${server}">요청 형식이 맞지 않거나 허용되지 않는 방법이에요.<br>주소와 입력값을 다시 확인해 주세요.</p>
+            <!-- 오류 원인 문장(message)은 내부 정보가 섞일 수 있어 화면에 보여 주지 않는다 -->
+            <dl class="space-info">
+                <dt>오류 종류</dt><dd th:text="${error}">Bad Request</dd>
+                <dt>요청 주소</dt><dd th:text="${path}">/board</dd>
+            </dl>
+            <div class="space-btns">
+                <a href="javascript:history.back()" class="space-btn">이전으로</a>
+                <a th:href="@{/}" class="space-btn fill">메인으로</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -98,6 +98,9 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - [x] 공통 메뉴 : 피그마 컴포넌트 `Nav/Global` → `fragments/nav.html` 하나로 (게시판 · 바구니 · 글쓰기 · 내 정보), 메인 메뉴도 같은 항목 · 배치
 - [x] 게시판 목록 · 상세 · 글쓰기 · 신청 바구니 : 포스터 배너(격자 + 큰 영문) · 모집 카드 · 파스텔 글 카드 — `css/board-v1.css`
 - [x] 로그인 · 회원가입 · 내 정보 · 관리자 회원 관리(기본 / API 버전) · 403 · 404 · 413 — `css/pages-v1.css`, `fragments/admin.html`
+- [x] 웹 개발 상세 : `public/detailed_web.html`(정적) → `templates/detailed_web.html` (공통 메뉴를 쓰려고, 주소는 그대로 — `HomeController`)
+- [x] 공통 오류 화면 `error.html` : 전용 화면이 없는 400 · 405 · 500 등도 Whitelabel 대신 같은 디자인 (원인 문장은 내부 정보가 섞일 수 있어 숨김)
+- [x] 메인 Contact 실제 이메일 · 프로젝트 썸네일 3장 (복셀 캐릭터 변형, `images/project-*.svg`)
 - 실시간(`data-seat*`) · 처리 중 버튼(`data-busy`) · `th:` 로직은 그대로 유지
 
 ## 문제 해결 기록

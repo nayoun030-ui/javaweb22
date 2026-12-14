@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>웹 개발 상세 | 김나연</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
+</head>
+<body class="pg">
+    <!-- [3주차] 메인 Services '웹' 카드의 상세 화면 → 피그마 '와이어프레임 초안 v1 · 웹 개발 상세'
+         예전에는 public/ 의 정적 HTML 이었는데, 공통 메뉴(로그인 상태 · 바구니 배지)를 쓰려고 템플릿으로 옮겼다 -->
+    <header th:replace="~{fragments/nav :: nav}"></header>
+
+    <main class="wd">
+        <section class="wd-hero">
+            <a th:href="@{/}" class="wd-back">← 메인으로 돌아가기</a>
+            <p class="wd-crumb"><span class="dot"></span><b>웹 개발</b> — 할 수 있는 것과 사용 기술</p>
+            <h1>웹 개발</h1>
+            <p class="wd-big">HTML · CSS · JS</p>
+            <span class="wd-flag l">프론트엔드</span>
+            <span class="wd-flag r">백엔드</span>
+            <p class="wd-lead">시맨틱 구조와 반응형 레이아웃부터 화면 상호작용, 서버 데이터 출력까지 — 웹 화면을 처음부터 끝까지 만들어요.</p>
+            <a href="#what" class="wd-go">할 수 있는 것 보기 <span>↗</span></a>
+
+            <!-- 부채꼴로 펼친 기술 카드 5장 : 가운데(Spring Boot)만 청록 -->
+            <div class="wd-fan" aria-hidden="true">
+                <div class="wd-card c1"><b>HTML5 · CSS3</b><small>구조 · 스타일</small><i>&lt;/&gt;</i></div>
+                <div class="wd-card c2"><b>JavaScript</b><small>화면 상호작용</small><i>{ }</i></div>
+                <div class="wd-card c3 on"><b>Spring Boot</b><small>서버 · 데이터</small><i>SB</i></div>
+                <div class="wd-card c4"><b>Bootstrap 5</b><small>반응형 레이아웃</small><i>B5</i></div>
+                <div class="wd-card c5"><b>Thymeleaf</b><small>템플릿 엔진</small><i>th:</i></div>
+            </div>
+        </section>
+
+        <section class="wd-sec" id="what">
+            <p class="wd-eyebrow">01 — What I do</p>
+            <h2>할 수 있는 것</h2>
+            <div class="wd-grid">
+                <article><em>01</em><p>HTML5 시맨틱 태그로 구조를 잡고 Bootstrap 5 로 반응형 레이아웃 구성</p></article>
+                <article><em>02</em><p>CSS 로 색상 · 글꼴 · 여백을 다듬어 읽기 쉬운 화면 만들기</p></article>
+                <article><em>03</em><p>JavaScript 로 화면 상호작용 추가 (스크롤 이동, 팝업 등)</p></article>
+                <article><em>04</em><p>Spring Boot + Thymeleaf 로 서버 데이터를 화면에 출력</p></article>
+            </div>
+        </section>
+
+        <section class="wd-sec">
+            <p class="wd-eyebrow">02 — Tech stack</p>
+            <h2>사용 기술</h2>
+            <ul class="wd-tags">
+                <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>Bootstrap 5</li><li>Thymeleaf</li><li class="on">Spring Boot</li>
+            </ul>
+            <a th:href="@{/}" class="bd-btn wd-home">← 메인으로 돌아가기</a>
+        </section>
+    </main>
+
+    <footer class="wd-foot">© 2026 김나연 · 자바웹프로그래밍(2) 개인 실습 프로젝트 &nbsp;|&nbsp; Design: TemplateMo</footer>
+</body>
+</html>

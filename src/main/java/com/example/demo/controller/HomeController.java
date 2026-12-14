@@ -24,4 +24,11 @@ public class HomeController {
         model.addAttribute("weekCount", 11);                                  // 주차별 실습 (진도에 맞춰 직접 올린다)
         return "index";
     }
+
+    // [3주차] 웹 개발 상세 : 예전 public/detailed_web.html (정적) → 템플릿 (공통 메뉴 · 로그인 상태를 쓰려고)
+    //   주소는 그대로 둔다 → 메인의 Discover More 링크 · 보안 설정(permitAll) 을 바꿀 필요가 없다
+    @GetMapping("/detailed_web.html")
+    public String detailedWeb() {
+        return "detailed_web";
+    }
 }
