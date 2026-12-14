@@ -11,12 +11,14 @@
         <tr>
             <th>아이디(기본키)</th>
             <th>이름</th>
-            <!-- [4주차 연습문제] 나이, 성별 제목 칸 추가 -->
+            <th>나이</th> <!-- [4주차 연습문제] -->
+            <th>성별</th>
         </tr>
         <tr th:each="user : ${users}">
             <td th:text="${user.id}"></td>
             <td th:text="${user.name}"></td>
-            <!-- [4주차 연습문제] 나이, 성별 값 칸 추가 -->
+            <td th:text="${user.age}"></td> <!-- [4주차 연습문제] -->
+            <td th:text="${user.gender}"></td>
         </tr>
     </table>
     <a href="/">메인으로 돌아가기</a>

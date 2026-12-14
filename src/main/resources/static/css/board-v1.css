@@ -18,6 +18,7 @@
 .gnav-role { margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: var(--teal-tint); color: var(--teal-text);
              font-size: 10px; font-weight: 700; vertical-align: 2px; }
 .gnav-role.admin { background: var(--red-tint); color: var(--red); }
+.gnav-role.manager { background: #E6E4F5; color: #6B62B5; } /* [6주차 연습문제 ②] */
 .gnav-btn, a.gnav-btn { display: inline-block; padding: 8px 22px; border: 0; border-radius: 99px; background: var(--dark);
                         color: var(--white); font-size: 14px; font-weight: 700; }
 .gnav-btn:hover, a.gnav-btn:hover { background: var(--ink); color: var(--white); }
@@ -92,6 +93,7 @@
 .bd-search input:focus { outline: 2px solid var(--teal-ui); background: var(--white); }
 .bd-search .go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--teal-ui); color: var(--white); }
 .bd-search a { color: var(--body); font-size: 14px; }
+.bd-search select { height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--surface); font-size: 14px; } /* [10주차 연습문제 ②] */
 .bd-result { margin: -28px 0 32px; color: var(--body); font-size: 14px; }
 
 .bd-h2 { margin: 0 0 16px; font-size: 22px; font-weight: 700; }

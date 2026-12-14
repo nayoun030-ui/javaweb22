@@ -3,11 +3,16 @@ package com.example.demo.model.service;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.model.domain.Enrollment;
 import com.example.demo.model.domain.Member;
 import com.example.demo.model.domain.Post;
@@ -41,9 +46,10 @@ public class EnrollmentService {
         }
         Member member = memberRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalStateException("회원이 존재하지 않습니다."));
-        // [13주차 연습문제 ①] 잠그는 순서 : F,G 와 G,F 가 섞여 오면 서로의 잠금을 기다리다 교착 상태 (실측 30명 중 13 ~ 15명 500)
-        //   → 모두 같은 순서(번호 순)로 잠그면 교착이 없다. 아래 for 문이 돌기 전에 postIds 를 정렬된 모음으로 바꿔 보세요. (힌트 : TreeSet)
-        for (Long postId : postIds) {
+        // [13주차 연습문제 ①] 잠그는 순서 : F,G 와 G,F 가 섞여 오면 서로의 잠금을 기다리다 교착 상태 (고치기 전 실측 30명 중 13 ~ 15명 500)
+        //   → TreeSet 은 넣는 순서와 상관없이 번호 순으로 꺼낸다 = 모두가 "작은 번호부터" 잠근다 → 기다림이 원을 이루지 않는다
+        Set<Long> ordered = new TreeSet<>(postIds);
+        for (Long postId : ordered) {
             Post post = postRepository.findByIdForUpdate(postId) // [13주차] 단계 3 : 잠그고 읽는다 (다른 신청은 줄 서서 기다린다)
                     .orElseThrow(() -> new IllegalStateException("삭제된 모집글이 바구니에 있습니다."));
             if (!post.isRecruit()) { // [13주차] 단계 1 : API 는 화면(담기 버튼)을 거치지 않는다 → 서버에서 다시 검사
@@ -77,9 +83,31 @@ public class EnrollmentService {
                                 + post.getAppliedCount() + "/" + post.getCapacity() + ")", post.getId()));
             }
         }
-        return postIds.size();
+        return ordered.size();
     }
 
-    // [11주차 연습문제 ①] 신청 취소 : 본인 신청만, 두 작업을 한 트랜잭션으로, save() 없이 변경 감지로 인원 - 1
-    // [12주차 연습문제 ①] 취소도 실시간 : cancel() 끝에 이벤트 두 줄 — SeatMessage.from(post) + 글쓴이에게 "OO님이 '…' 신청을 취소했습니다."
+    // [11주차 연습문제 ①] 신청 취소 : POST /cart/enrollments/{id}/cancel
+    //   본인 신청만 (남의 것은 403) · 신청 내역 삭제 + 신청 인원 - 1 을 한 트랜잭션으로 · save() 없이 변경 감지로 UPDATE
+    @Transactional
+    public Post cancel(Long enrollmentId, String username) {
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "신청 내역이 없습니다."));
+        if (!enrollment.getMember().getUsername().equals(username)) {
+            throw new AccessDeniedException("본인 신청만 취소할 수 있습니다."); // → 403 화면
+        }
+        // [13주차] 신청과 같은 잠금을 잡는다 : 취소와 신청이 동시에 와도 인원 숫자가 어긋나지 않는다
+        Post post = postRepository.findByIdForUpdate(enrollment.getPost().getId()).orElseThrow();
+        enrollmentRepository.delete(enrollment);                  // ① DELETE 신청 내역
+        post.setAppliedCount(post.getAppliedCount() - 1);         // ② 인원 - 1 → 커밋할 때 UPDATE (변경 감지)
+
+        // [12주차 연습문제 ①] 취소도 실시간 : 이벤트 두 줄 (보내기는 커밋 뒤에 RealtimeNotifier)
+        eventPublisher.publishEvent(SeatMessage.from(post)); // 열어 둔 화면 : 마감 → 모집 중, 남은 자리 + 1
+        String writer = post.getAuthor().getUsername();
+        if (!writer.equals(username)) {
+            eventPublisher.publishEvent(new Notification(writer,
+                    enrollment.getMember().getName() + "님이 '" + post.getTitle() + "' 신청을 취소했습니다. ("
+                            + post.getAppliedCount() + "/" + post.getCapacity() + ")", post.getId()));
+        }
+        return post;
+    }
 }

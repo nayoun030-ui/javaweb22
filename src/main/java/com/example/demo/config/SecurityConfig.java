@@ -26,7 +26,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth // 1. URL 접근 규칙 (인가) : 위에서부터 순서대로 검사
-                .requestMatchers("/", "/hello", "/hello2", "/detailed_web.html",
+                .requestMatchers("/", "/hello", "/hello2", "/detailed_web.html", "/detailed_ai.html", "/detailed_design.html",
                                  "/login", "/signup", "/error").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**").permitAll() // 빠지면 디자인 깨짐
                 .requestMatchers("/api/hello").permitAll() // [7주차] 첫 번째 API : 누구나
@@ -36,7 +36,8 @@ public class SecurityConfig {
                 .requestMatchers("/ws").permitAll() // [12주차] 실시간 연결 : 누구나 (남은 자리는 비로그인도 본다, 개인 알림은 로그인한 사람만 받는다)
                 // [6주차] 관리자만 (1차 잠금, anyRequest 보다 위에!) + [7주차] 새 주소를 만들면 접근 규칙도 바로 추가
                 .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated()) // 나머지 전부 로그인 필요 → /testdb, /mypage
+                .requestMatchers("/testdb").hasAnyRole("ADMIN", "MANAGER") // [6주차 연습문제 ②] USER 는 403
+                .anyRequest().authenticated()) // 나머지 전부 로그인 필요 → /mypage, /cart …
             .formLogin(form -> form // 2. 폼 로그인 설정 (인증)
                 .loginPage("/login") // 기본 화면 대신 우리 로그인 화면
                 .defaultSuccessUrl("/") // 성공 시 메인 (원래 가려던 곳 우선)
@@ -47,7 +48,9 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout") // 로그아웃 후 이동
                 .invalidateHttpSession(true) // 세션 삭제
                 .deleteCookies("JSESSIONID", "remember-me")) // 쿠키 삭제
-            // [5주차 연습문제 ①] 로그인 상태 유지 : 여기에 .rememberMe(...) 를 이어서 추가해 보세요.
+            .rememberMe(remember -> remember // 4. [5주차 연습문제 ①] 로그인 상태 유지 (체크박스 name="remember-me")
+                .key("nayeon-javaweb2-remember") // 쿠키 서명용 비밀키 (바뀌면 기존 쿠키 무효)
+                .tokenValiditySeconds(60 * 60 * 24 * 7)) // 7일
             // 5. [7주차] REST API 설정
             .httpBasic(Customizer.withDefaults()) // Postman : 요청마다 아이디·비밀번호 (Basic 인증)
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**")) // JSON API 는 CSRF 토큰 검사 제외

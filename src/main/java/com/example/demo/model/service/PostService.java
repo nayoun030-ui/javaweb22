@@ -12,10 +12,12 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.model.domain.Member;
 import com.example.demo.model.domain.Post;
 import com.example.demo.model.dto.PostForm;
+import com.example.demo.model.repository.EnrollmentRepository;
 import com.example.demo.model.repository.MemberRepository;
 import com.example.demo.model.repository.PostRepository;
 
@@ -28,6 +30,9 @@ public class PostService {
     @Autowired
     private MemberRepository memberRepository;
 
+    @Autowired // [11주차 연습문제 ②] 신청 내역 확인
+    private EnrollmentRepository enrollmentRepository;
+
     @Autowired // [11주차] 단계 2 : 업로드 파일 저장소
     private FileStore fileStore;
 
@@ -38,13 +43,21 @@ public class PostService {
     public static final int PAGE_SIZE = 10; // [10주차] 한 페이지에 보여 줄 글 수
 
     // [10주차] 단계 1 · 2 : 페이지 목록 + 검색 (page 는 0 부터, 검색어가 없으면 전체)
-    public Page<Post> findPage(String keyword, int page) {
-        PageRequest pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, // ?page=-1 같은 이상한 값 → 0
-                                              Sort.by(Sort.Direction.DESC, "id")); // 최신 글이 위로
+    // [10주차 연습문제 ②] type : "writer" 면 작성자 이름으로, 그 밖에는 제목+내용으로 검색
+    public Page<Post> findPage(String keyword, String type, int page) {
+        PageRequest pageable = pageRequest(page);
         if (keyword == null || keyword.isBlank()) { // 앞이 true 면 뒤를 실행하지 않음 (null 안전)
             return postRepository.findAll(pageable); // SELECT ... ORDER BY id DESC LIMIT 10 OFFSET page*10
         }
+        if ("writer".equals(type)) { // 상수를 앞에 → type 이 null 이어도 안전
+            return postRepository.searchByWriter(keyword.trim(), pageable); // posts JOIN member
+        }
         return postRepository.search(keyword.trim(), pageable); // 검색 결과도 10개씩
+    }
+
+    private PageRequest pageRequest(int page) {
+        return PageRequest.of(Math.max(page, 0), PAGE_SIZE, // ?page=-1 같은 이상한 값 → 0
+                              Sort.by(Sort.Direction.DESC, "id")); // 최신 글이 위로
     }
 
     // [11주차] 단계 3 : 바구니에 담긴 글들 (번호 목록으로 한 번에) : SELECT ... WHERE id IN (?, ?, ?)
@@ -57,7 +70,19 @@ public class PostService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 존재하지 않습니다."));
     }
 
-    // [9주차 연습문제 ①] 조회수 : read(id) 를 만들어 viewCount 를 1 올리고, 컨트롤러 detail() 에서 사용
+    // [9주차 연습문제 ①] 조회수 : 상세를 열 때마다 viewCount + 1
+    // @Transactional → 메서드가 끝날 때 바뀐 값을 JPA 가 알아서 UPDATE (save() 없이 변경 감지)
+    @Transactional
+    public Post read(Long id) {
+        Post post = findById(id); // 없는 글 → 404 그대로
+        post.setViewCount(post.getViewCount() + 1);
+        return post;
+    }
+
+    // [9주차 연습문제 ②] + [10주차 연습문제 ①] 내가 쓴 글 : 로그인한 사람의 글만, 최신 글이 위로, 10개씩
+    public Page<Post> findMyPage(String username, int page) {
+        return postRepository.findByAuthor_Username(username, pageRequest(page));
+    }
 
     public Post write(PostForm form, String username) { // 글쓰기 : ① 검사 → ② 작성자 찾기 → ③ 저장
         validate(form);
@@ -91,7 +116,12 @@ public class PostService {
     public void delete(Long id) { // 글 삭제 (본인 또는 관리자)
         Post post = findById(id);
         if (!isAdmin()) checkWriter(post); // ★ 관리자는 누구 글이든 삭제 가능 (규칙 위반 글 정리)
-        postRepository.delete(post); // DELETE
+        // [11주차 연습문제 ②] 신청자가 있는 모집글은 막는다 (댓글처럼 cascade 로 같이 지우면 신청한 사람 몰래 사라진다)
+        if (enrollmentRepository.existsByPost(post)) {
+            throw new IllegalStateException("신청자가 있는 모집글은 삭제할 수 없습니다.");
+        }
+        postRepository.delete(post); // DELETE (댓글은 cascade 로 함께)
+        fileStore.delete(post.getPosterFile()); // [11주차 연습문제 ②] 포스터 파일도 삭제 (DB 에서 지운 뒤에)
     }
 
     private void validate(PostForm form) { // 빈 값 검사 (5주차 회원가입과 같은 방식)

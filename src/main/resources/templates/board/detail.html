@@ -19,6 +19,9 @@
           th:with="isWriter=${#authorization.expression('isAuthenticated()') and #authentication.name == post.author.username},
                    isAdmin=${#authorization.expression('hasRole(''ADMIN'')')}">
 
+        <!-- [11주차 연습문제 ②] 신청자가 있는 모집글 삭제 시도 -->
+        <div th:if="${param.deleteError}" class="bd-alert err"><strong>!</strong>신청자가 있는 모집글은 삭제할 수 없습니다.</div>
+
         <!-- 배너 : 모집글 = 청록 RECRUIT / 일반 글 = 회색 POST (피그마 '모집글 상세' · '게시판 상세') -->
         <section class="bd-poster bd-banner" th:classappend="${post.recruit} ? 'teal'">
             <span class="pill" th:if="${post.recruit}" th:attr="data-seat-post=${post.id}">

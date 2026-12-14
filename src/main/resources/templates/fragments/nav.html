@@ -22,7 +22,7 @@
             </div>
             <div class="gnav-right">
                 <a th:href="@{/board}" class="strong">게시판</a>
-                <a th:href="@{/testdb}" class="strong">회원목록</a>
+                <a sec:authorize="hasAnyRole('ADMIN', 'MANAGER')" th:href="@{/testdb}" class="strong">회원목록</a> <!-- [6주차 연습문제 추가 도전] USER 에게 숨김 -->
                 <a sec:authorize="isAuthenticated()" th:href="@{/mypage}" class="strong">내 정보</a>
                 <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/members}" class="strong admin">관리자</a>
                 <!-- [11주차] 신청 바구니 + 배지 (세션에 담긴 모집글 수 : CartBadgeAdvice) -->
@@ -31,7 +31,8 @@
                 <span sec:authorize="isAuthenticated()" class="gnav-user">
                     <span sec:authentication="name">student2</span>님
                     <span sec:authorize="hasRole('ADMIN')" class="gnav-role admin">ADMIN</span>
-                    <span sec:authorize="!hasRole('ADMIN')" class="gnav-role">USER</span>
+                    <span sec:authorize="hasRole('MANAGER')" class="gnav-role manager">MANAGER</span>
+                    <span sec:authorize="!hasAnyRole('ADMIN', 'MANAGER')" class="gnav-role">USER</span>
                 </span>
                 <a sec:authorize="isAnonymous()" th:href="@{/login}" class="gnav-btn">로그인</a>
                 <!-- 로그아웃은 CSRF 때문에 POST 폼 -->

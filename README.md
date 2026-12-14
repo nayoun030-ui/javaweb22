@@ -27,17 +27,17 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 | 주차 | 실습 | 연습문제 |
 |---|---|---|
 | [2주차](#2주차--개발환경-설정-및-테스트) | ✅ 스프링 부트 개발환경, 테스트 완료 | ✅ URL 맵핑과 컨트롤러 추가하기 |
-| [3주차](#3주차--포트폴리오-작성하기-프론트) | ✅ 포트폴리오 작성하기 완료 | ⬜ 포트폴리오 수정하기 (서비스 상세 3개) |
-| [4주차](#4주차--데이터베이스-연동-및-테스트) | ✅ 데이터베이스 연동 완료 | ⬜ 사용자 정보 수정 및 출력하기 |
-| [5주차](#5주차--로그인--로그아웃-및-암호화) | ✅ 로그인/로그아웃, 암호화 완료 | ⬜ 로그인 상태 유지 · 비밀번호 확인 |
-| [6주차](#6주차--권한-관리-및-관리자-페이지) | ✅ 권한(ROLE) 접근 제어 완료 | ⬜ 관리자 보호 & MANAGER 권한 |
-| [7주차](#7주차--rest-api와-json) | ✅ 회원 관리 REST API 완료 | ⬜ 회원 검색 API & 오류 처리 한 곳에 모으기 |
+| [3주차](#3주차--포트폴리오-작성하기-프론트) | ✅ 포트폴리오 작성하기 완료 | ✅ 포트폴리오 수정하기 (서비스 상세 3개) |
+| [4주차](#4주차--데이터베이스-연동-및-테스트) | ✅ 데이터베이스 연동 완료 | ✅ 사용자 정보 수정 및 출력하기 |
+| [5주차](#5주차--로그인--로그아웃-및-암호화) | ✅ 로그인/로그아웃, 암호화 완료 | ✅ 로그인 상태 유지 · 비밀번호 확인 |
+| [6주차](#6주차--권한-관리-및-관리자-페이지) | ✅ 권한(ROLE) 접근 제어 완료 | ✅ 관리자 보호 & MANAGER 권한 |
+| [7주차](#7주차--rest-api와-json) | ✅ 회원 관리 REST API 완료 | ✅ 회원 검색 API & 오류 처리 한 곳에 모으기 |
 | 8주차 | 중간고사 | — |
-| [9주차](#9주차--게시판-crud와-본인-확인) | ✅ 게시판(CRUD) + 본인 확인 완료 | ⬜ 조회수 & 내가 쓴 글 모아 보기 |
-| [10주차](#10주차--페이징-검색과-댓글) | ✅ 페이징 + 검색 + 댓글 완료 | ⬜ 내가 쓴 글 페이징 · 작성자 검색 |
-| [11주차](#11주차--파일-업로드--신청-바구니와-트랜잭션) | ✅ 파일 업로드 + 신청 바구니 + 트랜잭션 완료 | ⬜ 신청 취소 & 신청자가 있는 모집글 삭제 정리 |
-| [12주차](#12주차--websocket-실시간-알림) | ✅ WebSocket 실시간 알림 완료 | ⬜ 신청 취소도 실시간 & 댓글 알림 |
-| [13주차](#13주차--동시성-제어와-선착순-신청) | ✅ 동시성 제어 + 선착순 신청 완료 | ⬜ 잠그는 순서 & Postman 동시 요청 |
+| [9주차](#9주차--게시판-crud와-본인-확인) | ✅ 게시판(CRUD) + 본인 확인 완료 | ✅ 조회수 & 내가 쓴 글 모아 보기 |
+| [10주차](#10주차--페이징-검색과-댓글) | ✅ 페이징 + 검색 + 댓글 완료 | ✅ 내가 쓴 글 페이징 · 작성자 검색 |
+| [11주차](#11주차--파일-업로드--신청-바구니와-트랜잭션) | ✅ 파일 업로드 + 신청 바구니 + 트랜잭션 완료 | ✅ 신청 취소 & 신청자가 있는 모집글 삭제 정리 |
+| [12주차](#12주차--websocket-실시간-알림) | ✅ WebSocket 실시간 알림 완료 | ✅ 신청 취소도 실시간 & 댓글 알림 |
+| [13주차](#13주차--동시성-제어와-선착순-신청) | ✅ 동시성 제어 + 선착순 신청 완료 | ✅ 잠그는 순서 & Postman 동시 요청 |
 | [디자인](#화면-디자인-통일-피그마--코드) | ✅ 피그마 와이어프레임 v1 → 전체 화면 | — |
 
 ---
@@ -72,7 +72,26 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 
 - [x] TemplateMo 578 First Portfolio (Bootstrap 5) 적용 → 이후 피그마 '컬러 시안 v1' 로 다시 디자인
 - [x] 정적 자원 경로를 Thymeleaf `@{...}` 로 변환, 내 정보로 내용 수정, 서비스 4개 · 웹 개발 상세 페이지
-- [ ] 연습문제 : 포트폴리오 수정하기 — 나머지 서비스 3개(AI · 디자인 · 앱) 상세 페이지
+- [x] 연습문제 : 포트폴리오 수정하기 — 나머지 서비스(AI · 디자인 · 앱) 상세 페이지 + 아이콘 수정 + Lighthouse 성능 분석
+  - `detailed_web.html` 을 재활용해 [detailed_ai.html](src/main/resources/templates/detailed_ai.html) · [detailed_design.html](src/main/resources/templates/detailed_design.html) 추가 (같은 구조 · CSS, 내용만 교체), 메인 카드 '상세 준비 중' → Discover More 링크
+  - 아이콘 : 웹 `bi-globe` → `bi-code-slash`, AI `bi-robot` → `bi-stars`, 디자인 · 앱 `bi-palette` → `bi-phone`
+
+<p><img src="docs/images/ex03-ai.jpg" width="49%" alt="AI 활용 상세"> <img src="docs/images/ex03-design.jpg" width="49%" alt="디자인 앱 상세"></p>
+
+**Lighthouse 성능 분석 (메인 화면, Edge 헤드리스 · Lighthouse 12)**
+
+| 측정 | 모바일 | PC |
+|---|---|---|
+| Performance 점수 | **68** | **96** |
+| FCP (첫 화면이 그려지는 시간) | 3.3 s | 0.7 s |
+| LCP (가장 큰 요소가 보이는 시간) | 7.5 s | 1.1 s |
+| 개선 후 (텍스트 압축 켬) | **71** · LCP 6.4 s | **98** · LCP 0.7 s |
+
+- **왜 차이가 날까?** 모바일 검사는 느린 4G 네트워크와 CPU 4배 느리게를 흉내 낸다. 같은 파일이라도 내려받고 해석하는 시간이 몇 배로 늘어서 점수가 떨어진다.
+- **성능을 가장 떨어뜨리는 항목 2개**
+  1. **렌더링 차단 리소스** (모바일 약 2.0초) : `<head>` 의 CSS · 웹 폰트를 다 받을 때까지 화면을 그리지 못한다.
+  2. **사용하지 않는 CSS** (약 349 KiB · 1.9초) : Bootstrap · 템플릿 CSS 를 통째로 받지만 실제로 쓰는 규칙은 일부.
+- 3위였던 **텍스트 압축 없음**(380 KiB · 1.6초)은 `application.properties` 의 `server.compression.enabled=true` 한 줄로 해결했다 → 위 표의 '개선 후'.
 
 **배운 내용**
 - `static/` 은 그대로 내려가는 파일(CSS · JS · 이미지), `templates/` 는 서버가 값을 채워서 만드는 화면.
@@ -86,7 +105,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - 모든 정적 자원 경로를 `@{/...}` 절대 경로로 바꾸고, 개발자 도구 Network 탭에서 404 난 파일부터 하나씩 확인했다.
 - 해당 화면에만 범위를 좁힌 CSS 로 덮어썼고, 최종적으로는 피그마 디자인에 맞춘 내 CSS(`nayeon-v1.css`)로 교체했다.
 
-**앞으로 해 볼 것** : 남은 서비스 상세 3개를 `detailed_web.html` 구조를 재사용해 만들기 (템플릿 하나 + 서비스별 데이터).
+**앞으로 해 볼 것** : 상세 페이지 3개를 템플릿 하나 + 서비스별 데이터로 합치기, 안 쓰는 CSS 를 덜어내 모바일 점수 올리기.
 
 **소스** : [index.html](src/main/resources/templates/index.html) · [detailed_web.html](src/main/resources/templates/detailed_web.html) · [nayeon-v1.css](src/main/resources/static/css/nayeon-v1.css)
 
@@ -97,7 +116,8 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 
 - [x] MySQL 연결 (HikariPool Start completed), DB 계정 정보 분리
 - [x] MVC 폴더 구조 (controller · model/domain · repository · service), `TestDB` 엔티티 · 리포지토리 · 서비스, `/testdb` 목록 (`th:each`)
-- [ ] 연습문제 : 사용자 정보 수정 및 출력하기 — 나이 · 성별 컬럼 추가, INSERT 후 testdb.html 출력
+- [x] 연습문제 : 사용자 정보 수정 및 출력하기 — [TestDB.java](src/main/java/com/example/demo/model/domain/TestDB.java) 에 `age`(Integer) · `gender` 추가, INSERT 로 값 넣고 [testdb.html](src/main/resources/templates/testdb.html) 에 나이 · 성별 칸 출력
+  - `int` 대신 `Integer` : 나이를 모르는 행은 null 로 둘 수 있어야 해서
 
 **배운 내용**
 - `@Entity` 클래스 하나가 테이블 하나가 되고, `JpaRepository` 를 상속하기만 해도 `findAll()` · `save()` 가 생긴다.
@@ -111,7 +131,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - 비밀번호만 `application-secret.properties` 로 빼고 `.gitignore` 에 등록, `spring.config.import` 로 불러왔다. 커밋 전에 `git diff --cached` 로 비밀번호가 없는지 확인한다.
 - 관리자 PowerShell 에서 `mysqld --init-file` 로 root 비밀번호를 재설정했다. (메모장이 파일을 바탕화면에 저장해서 `C:\` 로 복사해야 했음 · 재설정 후 그 파일은 바로 삭제)
 
-**앞으로 해 볼 것** : 연습문제 컬럼 추가, 그리고 테이블 변경 이력을 남기는 방법(Flyway 등) 알아보기.
+**앞으로 해 볼 것** : 테이블 변경 이력을 남기는 방법(Flyway 등) 알아보기.
 
 **소스** : [TestDB.java](src/main/java/com/example/demo/model/domain/TestDB.java) · [TestService.java](src/main/java/com/example/demo/model/service/TestService.java) · [testdb.html](src/main/resources/templates/testdb.html) · [application.properties](src/main/resources/application.properties)
 
@@ -121,7 +141,9 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 <p><img src="docs/images/w05-login.jpg" width="49%" alt="로그인"> <img src="docs/images/w05-signup.jpg" width="49%" alt="회원가입"></p>
 
 - [x] Spring Security 로그인 / 로그아웃, 회원가입, 비밀번호 BCrypt 암호화, 메뉴 로그인 상태 표시 (`sec:authorize`)
-- [ ] 연습문제 : 로그인 상태 유지(remember-me) · 비밀번호 확인 구현하기 — 코드에 TODO 로 자리 표시
+- [x] 연습문제 : 로그인 상태 유지 · 비밀번호 확인
+  - ① [SecurityConfig.java](src/main/java/com/example/demo/config/SecurityConfig.java) `.rememberMe(key, 7일)` → 체크하고 로그인하면 `remember-me` 쿠키 발급, **세션 쿠키 없이 그 쿠키만으로 /mypage 200** 확인
+  - ② [MemberService.signup()](src/main/java/com/example/demo/model/service/MemberService.java) : 저장 **전에** password ≠ passwordConfirm 이면 "비밀번호가 일치하지 않습니다." → 가입 화면에 표시, DB 에 행이 생기지 않음 확인
 
 **배운 내용**
 - 비밀번호는 되돌릴 수 없는 해시(BCrypt)로만 저장하고, 로그인할 때 해시끼리 비교한다.
@@ -135,7 +157,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - Spring Security 7 이 "어떤 방법으로 인증했는지"를 권한 목록에 함께 넣는다는 걸 알게 되어, 화면에서는 `ROLE_` 로 시작하는 것만 걸러서 보여 줬다.
 - 콘솔 인코딩 문제라서 테스트는 영어 값으로 하고, 한글은 브라우저에서 확인했다.
 
-**앞으로 해 볼 것** : remember-me 와 비밀번호 확인 연습문제, 로그인 실패 횟수 제한.
+**앞으로 해 볼 것** : 로그인 실패 횟수 제한, remember-me 토큰을 DB 에 저장하는 방식(PersistentTokenRepository) 비교.
 
 **소스** : [SecurityConfig.java](src/main/java/com/example/demo/config/SecurityConfig.java) · [MemberService.java](src/main/java/com/example/demo/model/service/MemberService.java) · [login.html](src/main/resources/templates/login.html) · [signup.html](src/main/resources/templates/signup.html)
 
@@ -147,7 +169,10 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 
 - [x] 접근 제어 3단계 : 화면 `sec:authorize` · URL `hasRole` · 메서드 `@PreAuthorize`
 - [x] 내 정보 `/mypage`, 관리자 회원 관리 `/admin/members`, 403 화면 (student2 로 관리자 주소 입력)
-- [ ] 연습문제 : 관리자 보호 & 매니저(MANAGER) 권한 추가하기
+- [x] 연습문제 : 관리자 보호 & 매니저(MANAGER) 권한 추가하기
+  - ① `checkNotMe()` : 대상이 `SecurityContextHolder … getName()` 과 같으면 거부 → 화면 "자기 자신의 권한 변경·삭제는 할 수 없습니다.", API 400
+  - ② 화이트리스트에 `MANAGER` 추가, `/testdb` 는 `hasAnyRole("ADMIN", "MANAGER")` → MANAGER 200 · USER 403
+  - 추가 도전 : 메뉴의 '회원목록' 을 `sec:authorize="hasAnyRole('ADMIN', 'MANAGER')"` 로 USER 에게 숨김, MANAGER 배지 추가
 
 **배운 내용**
 - 버튼을 숨기는 것(화면)은 편의일 뿐, 진짜 막는 건 URL · 메서드 단계라는 것. 세 단계를 겹쳐 두어야 안전하다.
@@ -158,7 +183,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 **해결 방법**
 - 권한은 **로그인하는 순간 세션에 복사**된다. 다시 로그인해야 반영된다는 걸 확인하고, 내 정보 화면에 "DB 권한"과 "세션 권한"을 나란히 보여 주도록 만들었다.
 
-**앞으로 해 볼 것** : 관리자가 자기 자신을 USER 로 내리거나 삭제하지 못하게 막기, MANAGER 역할 추가.
+**앞으로 해 볼 것** : "마지막 관리자" 는 다른 관리자도 못 내리게 막기 (관리자 수 세기), 역할 계층(ADMIN > MANAGER > USER).
 
 **소스** : [AdminController.java](src/main/java/com/example/demo/controller/AdminController.java) · [mypage.html](src/main/resources/templates/mypage.html) · [admin/members.html](src/main/resources/templates/admin/members.html) · [error/403.html](src/main/resources/templates/error/403.html)
 
@@ -170,7 +195,11 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 > 오른쪽 "요청 기록" : 목록 GET 200 · 없는 회원 GET 404 · 빈 값 POST 400 을 화면 새로고침 없이 fetch 로 보낸 결과
 
 - [x] `@RestController`, 응답 DTO(record), Basic 인증, 상태 코드(200 · 201 · 204 · 400 · 401 · 403 · 404), fetch 화면 `/admin/members-api`
-- [ ] 연습문제 : 회원 검색 API & 오류 처리 한 곳에 모으기 (`@RestControllerAdvice`)
+- [x] 연습문제 : 회원 검색 API & 오류 처리 한 곳에 모으기
+  - ① `GET /api/admin/members?keyword=student` → `findByUsernameContainingOrNameContainingOrderById` (검색어 없으면 전체), 관리 화면에 검색창 추가
+  - ② [AdminApiController](src/main/java/com/example/demo/controller/AdminApiController.java) 의 try-catch 3개를 지우고 [ApiExceptionHandler](src/main/java/com/example/demo/controller/ApiExceptionHandler.java) 의 `@ExceptionHandler(IllegalArgumentException)` → 400 으로 모음. 지운 뒤에도 빈 값 · SUPER · 본인 변경이 **같은 400 {"error"}**
+
+<img src="docs/images/ex07-search.jpg" width="100%" alt="회원 검색 API">
 
 **배운 내용**
 - 화면 대신 JSON 을 돌려주고, 결과는 **상태 코드**로 알려 준다 (만들기 201 + `Location`, 삭제 204, 없음 404).
@@ -186,7 +215,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - `MemberResponse` record 로 아이디 · 이름 · 권한만 내보냈다.
 - 등록 요청 DTO 에 role 필드 자체를 두지 않아서 무시되게 했다 (테스트 결과 USER).
 
-**앞으로 해 볼 것** : 오류 응답 모양을 `@RestControllerAdvice` 한 곳에서 통일하기 (13주차 409 응답도 여기에 추가된다), 검색 API.
+**앞으로 해 볼 것** : 오류 응답에 코드 · 시간을 더해 모양을 표준화(ProblemDetail), 검색 결과도 페이징.
 
 **소스** : [AdminApiController.java](src/main/java/com/example/demo/controller/AdminApiController.java) · [MemberResponse.java](src/main/java/com/example/demo/model/dto/MemberResponse.java) · [members-api.html](src/main/resources/templates/admin/members-api.html)
 
@@ -207,7 +236,11 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 <p><img src="docs/images/w09-write.jpg" width="49%" alt="글쓰기"> <img src="docs/images/w09-404.jpg" width="49%" alt="없는 글 404"></p>
 
 - [x] `Post` (@ManyToOne 작성자), 글쓰기 · 목록 · 상세 · 수정 · 삭제, 본인 확인 (남의 글 수정 · 삭제 403, 관리자 삭제), 없는 글 404
-- [ ] 연습문제 : 조회수 & 내가 쓴 글 모아 보기 (`/board/my`)
+- [x] 연습문제 : 조회수 & 내가 쓴 글 모아 보기
+  - ① `PostService.read(id)` (`@Transactional`, save() 없이 변경 감지) → 같은 글 3번 열기 : 조회 1 → 4
+  - ② `GET /board/my` : `findByAuthor_Username` (메서드 이름만 추가), 목록 화면 재사용 + `listTitle` "내가 쓴 글", 비로그인 → 로그인 화면
+
+<img src="docs/images/ex09-my.jpg" width="100%" alt="내가 쓴 글">
 
 **배운 내용**
 - 글과 작성자를 `@ManyToOne` 으로 연결하면 글을 쓴 사람이 누구인지 DB 가 기억한다.
@@ -220,7 +253,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 **해결 방법**
 - 서비스에서 로그인한 사람과 작성자를 비교해 다르면 403 을 던지게 했고, student3 계정으로 남의 글 수정 · 삭제 주소를 직접 보내 403 이 나오는지 확인했다.
 
-**앞으로 해 볼 것** : 조회수 (새로고침마다 오르지 않게), 내가 쓴 글 모아 보기.
+**앞으로 해 볼 것** : 새로고침할 때마다 조회수가 오르지 않게 (세션 · 쿠키로 하루 1번).
 
 **소스** : [BoardController.java](src/main/java/com/example/demo/controller/BoardController.java) · [PostService.java](src/main/java/com/example/demo/model/service/PostService.java) · [Post.java](src/main/java/com/example/demo/model/domain/Post.java) · [board/form.html](src/main/resources/templates/board/form.html)
 
@@ -239,7 +272,11 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 
 - [x] 페이징 (`Pageable` · `Page`, 10개씩), 검색 (JPQL `@Query` + 파라미터 바인딩), 댓글 (`Comment` 글 · 작성자 N:1, 쓰기 · 삭제, PRG)
 - [x] 삭제 정리 : 글 → 댓글 cascade, 글 · 댓글 있는 회원 삭제 막기
-- [ ] 연습문제 : 내가 쓴 글 페이징 · 작성자로 검색
+- [x] 연습문제 : 내가 쓴 글 페이징 · 작성자로 검색
+  - ① `findByAuthor_Username(username, Pageable)` → 10개씩, `pageUrl` 을 넘겨 페이지 링크가 `/board/my?page=1`
+  - ② 검색 범위 선택(제목+내용 / 작성자) : JPQL `p.author.name LIKE %:name%` (posts JOIN member 자동), 2페이지 링크에도 `type=writer` 유지
+
+<img src="docs/images/ex10-writer.jpg" width="100%" alt="작성자로 검색">
 
 **배운 내용**
 - `Pageable` 을 넘기면 JPA 가 `limit` 쿼리와 전체 개수 쿼리를 알아서 만든다.
@@ -254,7 +291,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - 검색어를 문자열로 이어 붙이지 않고 `:keyword` 파라미터 바인딩으로 넘겨서, 그 값이 그냥 "글자"로만 취급되게 했다 (결과 0건).
 - 글 → 댓글은 `cascade` 로 함께 지우고, 회원은 글 · 댓글이 있으면 삭제 전에 막고 안내 메시지를 보여 주게 했다. SQL 로그에서 `delete from comments` → `delete from posts` 순서를 확인했다.
 
-**앞으로 해 볼 것** : 작성자 검색, 페이지 번호가 많을 때 앞뒤 몇 개만 보여 주기.
+**앞으로 해 볼 것** : 페이지 번호가 많을 때 앞뒤 몇 개만 보여 주기, 검색 조건이 늘면 Specification / QueryDSL 로 조합하기.
 
 **소스** : [PostRepository.java](src/main/java/com/example/demo/model/repository/PostRepository.java) · [CommentService.java](src/main/java/com/example/demo/model/service/CommentService.java) · [board/list.html](src/main/resources/templates/board/list.html) · [board/detail.html](src/main/resources/templates/board/detail.html)
 
@@ -274,7 +311,11 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 <p><img src="docs/images/w11-recruit.jpg" width="49%" alt="모집글 상세"> <img src="docs/images/w11-cart.jpg" width="49%" alt="신청 바구니"></p>
 
 - [x] 모집글 (정원 · 신청 인원 · 남은 자리), 포스터 업로드 (FileStore 보안 4원칙, 5MB 제한, 413), 신청 바구니 (세션), 신청 확정 (`Enrollment`, `@Transactional` 롤백)
-- [ ] 연습문제 : 신청 취소 & 신청자가 있는 모집글 삭제 정리
+- [x] 연습문제 : 신청 취소 & 신청자가 있는 모집글 삭제 정리
+  - ① `POST /cart/enrollments/{id}/cancel` : 본인 신청만 (남의 번호 403), 신청 내역 삭제 + 인원 - 1 을 한 트랜잭션으로, save() 없이 변경 감지 — 13주차 이후라 취소도 `findByIdForUpdate` 로 같은 잠금을 잡는다
+  - ② 신청자가 있는 모집글 삭제 → `?deleteError` 안내, 신청 내역이 있는 회원 삭제 → 400 "신청 내역이 있는 회원은 삭제할 수 없습니다.", 신청자 없는 포스터 글 삭제 → `uploads/` 의 파일도 삭제 확인
+
+<img src="docs/images/ex11-cancel.jpg" width="100%" alt="신청 취소 버튼">
 
 **배운 내용**
 - 바구니처럼 잠깐만 필요한 값은 DB 가 아니라 **세션**에 둔다 (사람마다 따로, 로그아웃하면 사라짐).
@@ -288,7 +329,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - 저장 이름은 UUID 로 새로 만들고, 확장자가 아니라 **파일 내용**으로 이미지인지 확인하고, 저장 폴더 밖으로 못 나가게 경로를 검사하고, 크기는 5MB 로 제한했다 (넘으면 413 안내 화면).
 - 확정을 한 메서드 · 한 트랜잭션으로 묶어서 C 에서 실패하면 B 도 0/5 로 되돌아가는 것을 직접 확인했다.
 
-**앞으로 해 볼 것** : 신청 취소, 신청자가 있는 모집글 삭제 막기, 글을 지울 때 포스터 파일도 함께 지우기.
+**앞으로 해 볼 것** : 모집글을 지우는 대신 '모집 종료' 상태로 바꾸기(소프트 삭제), 취소 기한 정하기.
 
 **소스** : [FileStore.java](src/main/java/com/example/demo/model/service/FileStore.java) · [EnrollmentService.java](src/main/java/com/example/demo/model/service/EnrollmentService.java) · [CartController.java](src/main/java/com/example/demo/controller/CartController.java) · [cart.html](src/main/resources/templates/cart.html) · [error/413.html](src/main/resources/templates/error/413.html)
 
@@ -310,7 +351,10 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 
 - [x] `/ws` 연결 (같은 사이트만), 남은 자리 `/topic/seats` (모두에게), 개인 알림 `/user/queue/notifications` (모집글 쓴 사람에게만)
 - [x] `@TransactionalEventListener` 로 **커밋 뒤에만** 전송 (롤백되면 유령 메시지 없음)
-- [ ] 연습문제 : 신청 취소도 실시간 & 댓글 알림
+- [x] 연습문제 : 신청 취소도 실시간 & 댓글 알림
+  - ① `cancel()` 끝에 이벤트 두 줄 → 열어 둔 상세의 남은 자리가 늘고, 글쓴이에게 "Kim님이 '…' 신청을 취소했습니다. (1/5)"
+  - ② `CommentService.write()` 에 `@Transactional` + 알림 이벤트 → "Kim님이 '…' 에 댓글을 남겼습니다." (내 글에 내 댓글은 생략). `@Transactional` 이 없으면 커밋이 없어서 `@TransactionalEventListener` 가 실행되지 않는 함정
+  - 확인 : admin 으로 상세 화면을 열어 둔 채 student2 가 취소 · 댓글 → 두 알림이 새로고침 없이 도착
 
 **배운 내용**
 - HTTP 는 브라우저가 물어봐야 답하지만, WebSocket 은 연결을 열어 두고 서버가 먼저 보낼 수 있다.
@@ -324,7 +368,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - STOMP 1.2 의 연결 순서(CONNECT → CONNECTED → SUBSCRIBE → MESSAGE)를 보고 `realtime.js` 에 직접 구현했다. 연결 상태 배지와 끊김 안내도 넣었다.
 - 메시지를 바로 보내지 않고 이벤트로 남겨 두었다가, 트랜잭션이 **커밋된 뒤에만** 보내도록 `@TransactionalEventListener` 를 썼다. 세 연결(비로그인 · admin · student3)로 동시에 테스트해 롤백 때는 메시지가 하나도 없는 것을 확인했다.
 
-**앞으로 해 볼 것** : 신청 취소 실시간, 댓글 알림, 알림을 DB 에 저장해서 접속하지 않은 동안 온 알림도 보여 주기.
+**앞으로 해 볼 것** : 알림을 DB 에 저장해서 접속하지 않은 동안 온 알림도 보여 주기.
 
 **소스** : [WebSocketConfig.java](src/main/java/com/example/demo/config/WebSocketConfig.java) · [RealtimeNotifier.java](src/main/java/com/example/demo/model/service/RealtimeNotifier.java) · [realtime.js](src/main/resources/static/js/realtime.js) · [fragments/realtime.html](src/main/resources/templates/fragments/realtime.html)
 
@@ -349,7 +393,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - [x] 단계 2 : 동시 신청 실험 화면 `/rush.html` 로 30명 동시 신청 → 문제 4가지 재현
 - [x] 단계 3 : 비관적 잠금 `@Lock(PESSIMISTIC_WRITE)` → `SELECT ... FOR UPDATE` (정원 · 숫자 · 500 해결)
 - [x] 단계 4 : `@UniqueConstraint(member_id, post_id)` + `DataIntegrityViolationException` → 409 (중복 해결)
-- [ ] 연습문제 : 잠그는 순서 & Postman 동시 요청 — 고치기 전 상태 재현까지 (아래 표), 코드에 TODO 로 자리 표시
+- [x] 연습문제 : 잠그는 순서 & 동시 요청 — `confirm()` 에서 `new TreeSet<>(postIds)` 로 **모두 번호 순으로 잠금** → F,G / G,F 섞어서 30명 : 500 13 ~ 15개 → **0개**, SQL ③ F · G 신청인원 30 = 실제 30
 
 **배운 내용**
 - 신청 코드는 **읽기 → 검사 → 저장**인데, 두 요청이 동시에 읽으면 둘 다 "남은 자리 1"을 보고 통과한다 (경쟁 상태).
@@ -367,7 +411,7 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 - 스냅숏 읽기 때문이라는 걸 알고 UNIQUE 제약을 추가했다. 위반 예외를 `IllegalStateException` 으로 바꿔 던져서 API 는 409, 바구니 화면은 빨간 안내가 되게 했다.
 - 재시작 전에 SQL ④ 로 초기화하고, 전체 표에도 중복이 없는지 먼저 확인한 뒤 SQL ⑤ 로 제약이 생겼는지 확인했다 (`alter table enrollments add constraint ... unique (member_id, post_id)`).
 
-**앞으로 해 볼 것** : 연습문제 ① 잠그는 순서 (모두 번호 순으로 잠그기), 서버가 여러 대일 때를 위한 조건부 UPDATE · 분산 잠금 비교.
+**앞으로 해 볼 것** : 서버가 여러 대일 때를 위한 조건부 UPDATE · 분산 잠금 비교.
 
 **소스** : [EnrollmentApiController.java](src/main/java/com/example/demo/controller/EnrollmentApiController.java) · [ApiExceptionHandler.java](src/main/java/com/example/demo/controller/ApiExceptionHandler.java) · [PostRepository.java](src/main/java/com/example/demo/model/repository/PostRepository.java) · [EnrollmentService.java](src/main/java/com/example/demo/model/service/EnrollmentService.java) · [Enrollment.java](src/main/java/com/example/demo/model/domain/Enrollment.java)
 
@@ -382,7 +426,8 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 | 3 FOR UPDATE | E 에 user01 혼자 5번 | **5** | 0 | 0 | 5 · 5 · **4** (스냅숏 읽기 → 아직 중복) |
 | 4 + UNIQUE | D 에 30명 / E 에 30명 | 1 / 5 | 29 / 25 | 0 | 1 · 1 · 0 / 5 · 5 · 0 |
 | 4 + UNIQUE | E 에 user01 혼자 5번 | **1** | 4 "이미 신청" | 0 | 1 · 1 · **0** |
-| 연습 ① 고치기 전 | F,G 함께 30명 (짝수 번째는 G,F) | 15 ~ 17 | 0 | **13 ~ 15** | 교착 상태 → 잠그는 순서를 맞추면 해결 예정 |
+| 연습 ① 고치기 전 | F,G 함께 30명 (짝수 번째는 G,F) | 15 ~ 17 | 0 | **13 ~ 15** | 교착 상태 |
+| 연습 ① TreeSet 후 | 같은 실험 4번 | **30** | 0 | **0** | F · G 30 · 30 · 0 |
 
 ---
 

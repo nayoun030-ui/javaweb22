@@ -46,6 +46,14 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    // [11주차 연습문제 ①] 신청 취소 : POST /cart/enrollments/5/cancel (남의 신청 → 403, 없는 번호 → 404)
+    @PostMapping("/enrollments/{id}/cancel")
+    public String cancel(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
+        Post post = enrollmentService.cancel(id, principal.getName());
+        redirect.addFlashAttribute("message", "신청이 취소되었습니다 : " + post.getTitle());
+        return "redirect:/cart";
+    }
+
     @PostMapping("/{postId}") // 담기 : POST /cart/3 (상태를 바꾸는 요청이라 POST → CSRF 보호 대상)
     public String add(@PathVariable Long postId, HttpSession session) {
         Post post = postService.findById(postId); // 없는 글이면 404

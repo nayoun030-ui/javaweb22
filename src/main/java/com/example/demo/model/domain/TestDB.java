@@ -15,5 +15,10 @@ public class TestDB {
     @Column(nullable = true) // 이름 : null 허용
     private String name;
 
-    // [4주차 연습문제] 나이, 성별 컬럼을 여기에 추가해 보세요.
+    // [4주차 연습문제] 나이, 성별 컬럼 추가 (ddl-auto=update → ALTER TABLE testdb ADD ...)
+    @Column(nullable = true)
+    private Integer age; // 나이 : 값이 없을 수도 있어서 int 대신 Integer (null 허용)
+
+    @Column(nullable = true, length = 10)
+    private String gender; // 성별 : 남 / 여
 }

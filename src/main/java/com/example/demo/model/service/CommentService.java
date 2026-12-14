@@ -3,15 +3,18 @@ package com.example.demo.model.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.example.demo.model.domain.Comment;
 import com.example.demo.model.domain.Member;
 import com.example.demo.model.domain.Post;
+import com.example.demo.model.dto.Notification;
 import com.example.demo.model.repository.CommentRepository;
 import com.example.demo.model.repository.MemberRepository;
 
@@ -24,6 +27,9 @@ public class CommentService {
     @Autowired
     private MemberRepository memberRepository;
 
+    @Autowired // [12주차 연습문제 ②] 알림 이벤트 (보내기는 커밋 뒤에 RealtimeNotifier)
+    private ApplicationEventPublisher eventPublisher;
+
     @Autowired
     private PostService postService; // 글 찾기는 9주차 PostService 를 그대로 쓴다 (없으면 404 까지 재사용)
 
@@ -32,7 +38,8 @@ public class CommentService {
     }
 
     // [12주차 연습문제 ②] 댓글 알림 : 글쓴이에게 "OO님이 '…' 에 댓글을 남겼습니다." (내 글에 내 댓글은 생략)
-    //   → 이벤트를 던져도 이 메서드엔 @Transactional 이 없어서 @TransactionalEventListener 가 실행되지 않는다 (함정)
+    //   함정 : @Transactional 이 없으면 커밋이 없어서 @TransactionalEventListener(AFTER_COMMIT) 가 실행되지 않는다 → 알림 안 옴
+    @Transactional
     public Comment write(Long postId, String content, String username) { // 댓글 쓰기
         if (content == null || content.isBlank() || content.length() > 500) { // ① 검사
             throw new IllegalArgumentException("댓글은 1~500자로 입력하세요.");
@@ -45,7 +52,13 @@ public class CommentService {
         comment.setPost(post);     // 어느 글의 댓글인지 (주인 쪽에서 저장)
         comment.setAuthor(author); // 작성자는 화면에서 받지 않는다 → 로그인한 사람
         comment.setCreatedAt(LocalDateTime.now());
-        return commentRepository.save(comment); // ③ INSERT
+        Comment saved = commentRepository.save(comment); // ③ INSERT
+        String writer = post.getAuthor().getUsername();
+        if (!writer.equals(username)) { // 내 글에 내 댓글은 알림 없음
+            eventPublisher.publishEvent(new Notification(writer,
+                    author.getName() + "님이 '" + post.getTitle() + "' 에 댓글을 남겼습니다.", post.getId()));
+        }
+        return saved;
     }
 
     public void delete(Long id) { // 댓글 삭제 (본인 또는 관리자)

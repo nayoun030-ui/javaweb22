@@ -21,7 +21,7 @@ public class HomeController {
         model.addAttribute("postCount", postRepository.count());              // 전체 게시글
         model.addAttribute("openRecruitCount", postRepository.countOpenRecruits()); // 모집 중 특강·스터디
         model.addAttribute("enrollCount", enrollmentRepository.count());      // 누적 신청
-        model.addAttribute("weekCount", 11);                                  // 주차별 실습 (진도에 맞춰 직접 올린다)
+        model.addAttribute("weekCount", 13);                                  // 주차별 실습 (진도에 맞춰 직접 올린다)
         return "index";
     }
 
@@ -30,5 +30,16 @@ public class HomeController {
     @GetMapping("/detailed_web.html")
     public String detailedWeb() {
         return "detailed_web";
+    }
+
+    // [3주차 연습문제] 나머지 기술의 상세 페이지 : detailed_web.html 을 재활용 (같은 구조 · CSS, 내용만 교체)
+    @GetMapping("/detailed_ai.html")
+    public String detailedAi() {
+        return "detailed_ai";
+    }
+
+    @GetMapping("/detailed_design.html")
+    public String detailedDesign() {
+        return "detailed_design";
     }
 }

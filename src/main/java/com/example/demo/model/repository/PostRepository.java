@@ -28,8 +28,14 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query("SELECT COUNT(p) FROM Post p WHERE p.capacity IS NOT NULL AND p.appliedCount < p.capacity")
     long countOpenRecruits();
 
-    // [9주차 연습문제 ②] 내가 쓴 글 : findBy + Author_Username + OrderByIdDesc
-    // [10주차 연습문제 ①] 내가 쓴 글 페이징 : 마지막에 Pageable 만 더하면 Page 가 된다
+    // [9주차 연습문제 ②] 내가 쓴 글 : findBy + Author_Username(글 → 작성자 → 아이디) + OrderByIdDesc
+    //   SELECT … FROM posts p JOIN member m … WHERE m.username = ? ORDER BY p.id DESC
+    // [10주차 연습문제 ①] 내가 쓴 글 페이징 : 마지막에 Pageable 만 더하면 List 가 Page 가 된다 (정렬은 Pageable 이 맡는다)
+    Page<Post> findByAuthor_Username(String username, Pageable pageable);
+
+    // [10주차 연습문제 ②] 작성자로 검색 : p.author.name (글 → 작성자 → 이름) → JOIN member 는 JPA 가 자동으로
+    @Query("SELECT p FROM Post p WHERE p.author.name LIKE %:name%")
+    Page<Post> searchByWriter(@Param("name") String name, Pageable pageable);
 
     // [13주차] 단계 3 : 비관적 잠금 = SELECT ... FOR UPDATE (먼저 잡은 트랜잭션이 끝날 때까지 다른 트랜잭션은 기다린다)
     @Lock(LockModeType.PESSIMISTIC_WRITE)

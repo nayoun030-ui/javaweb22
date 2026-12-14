@@ -41,6 +41,12 @@
                 <button type="submit">등록 · POST</button>
             </form>
 
+            <!-- [7주차 연습문제 ①] 회원 검색 : GET /api/admin/members?keyword=… (아이디 또는 이름) -->
+            <form id="searchForm" class="adm-create adm-search">
+                <input name="keyword" placeholder="아이디 또는 이름으로 검색 (예: student)" aria-label="검색어">
+                <button type="submit">검색 · GET</button>
+            </form>
+
             <div class="members" id="rows"><!-- GET /api/admin/members 결과로 카드가 채워진다 --></div>
         </main>
 
@@ -80,7 +86,8 @@
         }
 
         async function load() { // GET 목록 → 카드 다시 그리기 (필요한 부분만 바뀐다)
-            const { json } = await call('GET', API);
+            const keyword = $('#searchForm [name=keyword]').value.trim(); // [7주차 연습문제 ①] 검색어가 있으면 ?keyword=
+            const { json } = await call('GET', keyword ? `${API}?keyword=${encodeURIComponent(keyword)}` : API);
             const box = $('#rows');
             box.replaceChildren();
             $('#count').textContent = `회원 (${json.length})`;
@@ -112,6 +119,7 @@
             });
             if (res.status === 201) { e.target.reset(); load(); }
         };
+        $('#searchForm').onsubmit = (e) => { e.preventDefault(); load(); };
         $('#reload').onclick = load;
         $('#notFound').onclick = () => call('GET', `${API}/9999`);
         $('#clearLog').onclick = () => $('#log').replaceChildren();

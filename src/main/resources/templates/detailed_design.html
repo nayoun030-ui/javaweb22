@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>디자인 · 앱 상세 | 김나연</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
+</head>
+<body class="pg">
+    <!-- [3주차 연습문제] 메인 Services '디자인 · 앱' 카드의 상세 화면 : detailed_web.html 을 재활용 (구조 · CSS 그대로, 내용만 교체) -->
+    <header th:replace="~{fragments/nav :: nav}"></header>
+
+    <main class="wd">
+        <section class="wd-hero">
+            <a th:href="@{/}" class="wd-back">← 메인으로 돌아가기</a>
+            <p class="wd-crumb"><span class="dot"></span><b>디자인 · 앱</b> — 할 수 있는 것과 사용 기술</p>
+            <h1>디자인 · 앱</h1>
+            <p class="wd-big">UI · UX · MOBILE</p>
+            <span class="wd-flag l">와이어프레임</span>
+            <span class="wd-flag r">반응형</span>
+            <p class="wd-lead">읽기 쉽고 쓰기 편한 화면을 피그마로 먼저 설계하고, PC 와 휴대폰 어디서나 같은 경험이 되도록 다듬어요.</p>
+            <a href="#what" class="wd-go">할 수 있는 것 보기 <span>↗</span></a>
+
+            <!-- 부채꼴로 펼친 기술 카드 5장 : 가운데(Spring Boot)만 청록 -->
+            <div class="wd-fan" aria-hidden="true">
+                <div class="wd-card c1"><b>와이어프레임</b><small>화면 구조 잡기</small><i>WF</i></div>
+                <div class="wd-card c2"><b>컬러 · 타입</b><small>색상 · 글꼴 규칙</small><i>Aa</i></div>
+                <div class="wd-card c3 on"><b>Figma</b><small>디자인 → 코드</small><i>F</i></div>
+                <div class="wd-card c4"><b>모바일 390</b><small>작은 화면 대응</small><i>📱</i></div>
+                <div class="wd-card c5"><b>컴포넌트</b><small>버튼 · 카드 재사용</small><i>[ ]</i></div>
+            </div>
+        </section>
+
+        <section class="wd-sec" id="what">
+            <p class="wd-eyebrow">01 — What I do</p>
+            <h2>할 수 있는 것</h2>
+            <div class="wd-grid">
+                <article><em>01</em><p>피그마로 와이어프레임을 그리고 컬러 버전으로 다듬기</p></article>
+                <article><em>02</em><p>색상 · 글꼴 · 여백 규칙을 정해 모든 페이지를 같은 디자인으로 통일</p></article>
+                <article><em>03</em><p>PC 1280 과 모바일 390 화면을 함께 설계하고 미디어 쿼리로 구현</p></article>
+                <article><em>04</em><p>버튼 · 카드 · 알림 같은 반복 요소를 컴포넌트로 만들어 재사용</p></article>
+            </div>
+        </section>
+
+        <section class="wd-sec">
+            <p class="wd-eyebrow">02 — Tech stack</p>
+            <h2>사용 기술</h2>
+            <ul class="wd-tags">
+                <li>Figma</li><li>UI 디자인</li><li>UX 흐름</li><li>반응형</li><li>모바일 앱 화면</li><li class="on">디자인 시스템</li>
+            </ul>
+            <a th:href="@{/}" class="bd-btn wd-home">← 메인으로 돌아가기</a>
+        </section>
+    </main>
+
+    <footer class="wd-foot">© 2026 김나연 · 자바웹프로그래밍(2) 개인 실습 프로젝트 &nbsp;|&nbsp; Design: TemplateMo</footer>
+</body>
+</html>

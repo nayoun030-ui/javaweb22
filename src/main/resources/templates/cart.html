@@ -71,13 +71,19 @@
         <section>
             <h2 class="bd-h2">내 신청 내역 <small th:text="|${enrollments.size()}건|">0건</small></h2>
             <table class="bd-table" th:unless="${enrollments.isEmpty()}">
-                <thead><tr><th>모집글</th><th class="c">신청 인원</th><th class="c">신청 시간</th></tr></thead>
+                <thead><tr><th>모집글</th><th class="c">신청 인원</th><th class="c">신청 시간</th><th class="c">취소</th></tr></thead>
                 <tbody>
                     <tr th:each="e : ${enrollments}">
                         <td><a th:href="@{/board/{id}(id=${e.post.id})}" th:text="${e.post.title}">모집글</a></td>
                         <td class="c" th:text="|${e.post.appliedCount}/${e.post.capacity}|">1/5</td>
                         <td class="c" th:text="${#temporals.format(e.createdAt, 'yyyy-MM-dd HH:mm')}">시간</td>
-                        <!-- [11주차 연습문제 ①] 신청 취소 버튼 : POST /cart/enrollments/{id}/cancel -->
+                        <!-- [11주차 연습문제 ①] 신청 취소 버튼 : POST /cart/enrollments/{id}/cancel (th:action → CSRF 토큰 자동) -->
+                        <td class="c">
+                            <form th:action="@{/cart/enrollments/{id}/cancel(id=${e.id})}" method="post" class="m-0"
+                                  onsubmit="return confirm('신청을 취소할까요?');">
+                                <button type="submit" class="bd-btn sm ghost">취소</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>

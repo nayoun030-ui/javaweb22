@@ -15,7 +15,7 @@
     <!-- 공통 메뉴 (피그마 Nav/Global) -->
     <header th:replace="~{fragments/nav :: nav}"></header>
 
-    <main class="bd-wrap" th:with="hasKw=${keyword != null and !keyword.isBlank()},
+    <main class="bd-wrap" th:with="hasKw=${keyword != null and !keyword.isBlank()}, url=${pageUrl ?: '/board'},
                                    total=${page != null ? page.totalElements : posts.size()}">
 
         <!-- 포스터 히어로 (피그마 '게시판 목록' : 격자 + STUDY BOARD ↘ + 캐릭터) -->
@@ -27,6 +27,9 @@
                 <div class="bd-hero-actions">
                     <!-- 글쓰기 버튼 : 로그인한 사람에게만 (화면 숨김) + /board/write 는 URL 규칙으로도 로그인 필요 -->
                     <a sec:authorize="isAuthenticated()" th:href="@{/board/write}" class="bd-btn"><i class="bi-pencil"></i>글쓰기</a>
+                    <!-- [9주차 연습문제 ②] 내가 쓴 글 (내 글 화면에서는 전체 목록으로 돌아가는 버튼) -->
+                    <a sec:authorize="isAuthenticated()" th:unless="${pageUrl}" th:href="@{/board/my}" class="bd-btn ghost"><i class="bi-person"></i>내가 쓴 글</a>
+                    <a th:if="${pageUrl}" th:href="@{/board}" class="bd-btn ghost">전체 글 보기</a>
                     <!-- [10주차] page.totalElements : 전체 글 수 (count SQL) -->
                     <span th:text="|전체 ${total}개|">전체 0개</span>
                 </div>
@@ -39,8 +42,13 @@
         <!-- [10주차] 검색창 : GET /board?keyword=... (검색어는 서버가 다시 넘겨 줘서 유지된다) -->
         <div class="bd-toolbar">
             <span class="count" th:text="|게시판 · 전체 ${total}개|">게시판 · 전체 0개</span>
-            <form th:action="@{/board}" method="get" class="bd-search" role="search">
-                <input type="text" name="keyword" placeholder="제목 또는 내용 검색" th:value="${keyword}" aria-label="검색어">
+            <form th:unless="${pageUrl}" th:action="@{/board}" method="get" class="bd-search" role="search">
+                <!-- [10주차 연습문제 ②] 검색 범위 : type 을 넘기면 선택이 유지된다 -->
+                <select name="type" aria-label="검색 범위">
+                    <option value="all" th:selected="${type != 'writer'}">제목+내용</option>
+                    <option value="writer" th:selected="${type == 'writer'}">작성자</option>
+                </select>
+                <input type="text" name="keyword" placeholder="검색어 입력" th:value="${keyword}" aria-label="검색어">
                 <button type="submit" class="go" aria-label="검색"><i class="bi-search"></i></button>
                 <a th:href="@{/board}">전체 보기</a>
             </form>
@@ -104,13 +112,13 @@
              th:with="start=${(page.number / 10) * 10},
                       end=${T(java.lang.Math).min(start + 9, page.totalPages - 1)}">
             <a th:classappend="${page.first} ? 'disabled'"
-               th:href="${hasKw} ? @{/board(page=${page.number - 1}, keyword=${keyword})} : @{/board(page=${page.number - 1})}">이전</a>
+               th:href="${hasKw} ? @{${url}(page=${page.number - 1}, keyword=${keyword}, type=${type})} : @{${url}(page=${page.number - 1})}">이전</a>
             <a th:each="i : ${#numbers.sequence(start, end)}"
                th:classappend="${i == page.number} ? 'active'"
-               th:href="${hasKw} ? @{/board(page=${i}, keyword=${keyword})} : @{/board(page=${i})}"
+               th:href="${hasKw} ? @{${url}(page=${i}, keyword=${keyword}, type=${type})} : @{${url}(page=${i})}"
                th:text="${i + 1}">1</a>
             <a th:classappend="${page.last} ? 'disabled'"
-               th:href="${hasKw} ? @{/board(page=${page.number + 1}, keyword=${keyword})} : @{/board(page=${page.number + 1})}">다음</a>
+               th:href="${hasKw} ? @{${url}(page=${page.number + 1}, keyword=${keyword}, type=${type})} : @{${url}(page=${page.number + 1})}">다음</a>
             <span class="page-info" th:text="|${page.number + 1} / ${page.totalPages} 페이지|">1 / 11 페이지</span>
         </nav>
 

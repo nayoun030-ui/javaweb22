@@ -21,23 +21,35 @@ public class BoardController {
     @Autowired // [10주차] 단계 3 : 상세 화면에 댓글 목록
     CommentService commentService;
 
-    // [10주차] 목록 : GET /board?page=0&keyword=스프링 (누구나)
+    // [10주차] 목록 : GET /board?page=0&keyword=스프링&type=writer (누구나)
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page,       // 없으면 "0" (숫자는 null 불가)
                        @RequestParam(required = false) String keyword,  // 없으면 null (오류 아님)
+                       @RequestParam(defaultValue = "all") String type, // [10주차 연습문제 ②] all = 제목+내용 · writer = 작성자
                        Model model) {
-        Page<Post> posts = postService.findPage(keyword, page); // 페이지 단위로 10개씩
+        Page<Post> posts = postService.findPage(keyword, type, page); // 페이지 단위로 10개씩
         model.addAttribute("posts", posts.getContent()); // 이번 페이지의 글 목록
         model.addAttribute("page", posts);               // 페이지 정보 → 화면에 번호가 생긴다
         model.addAttribute("keyword", keyword);          // 검색창 유지 + 페이지 링크에도 붙인다 (HTTP 는 무상태)
+        model.addAttribute("type", type);                // 선택 상자 유지 + 페이지 링크에 type 유지
         return "board/list";
     }
 
-    // [9주차 연습문제 ②] 내가 쓴 글 : GET /board/my → 목록 화면 재사용, listTitle 로 제목 변경
+    // [9주차 연습문제 ②] 내가 쓴 글 : GET /board/my (로그인 필요 → anyRequest().authenticated())
+    // [10주차 연습문제 ①] 페이징 : ?page=1 , pageUrl 을 넘기면 페이지 링크가 /board/my?page=… 로 바뀐다
+    @GetMapping("/my")
+    public String my(@RequestParam(defaultValue = "0") int page, Principal principal, Model model) {
+        Page<Post> posts = postService.findMyPage(principal.getName(), page);
+        model.addAttribute("posts", posts.getContent());
+        model.addAttribute("page", posts);
+        model.addAttribute("listTitle", "내가 쓴 글"); // 목록 화면 재사용, 제목만 바꾼다
+        model.addAttribute("pageUrl", "/board/my");
+        return "board/list";
+    }
 
     @GetMapping("/{id}") // 상세 : GET /board/3 (누구나)
     public String detail(@PathVariable Long id, Model model) {
-        Post post = postService.findById(id); // 없는 글 → 404 화면 (연습문제를 했다면 read(id))
+        Post post = postService.read(id); // [9주차 연습문제 ①] 조회수 + 1 (없는 글 → 404 화면)
         model.addAttribute("post", post);
         model.addAttribute("comments", commentService.findByPost(post)); // [10주차] 댓글 목록 → 댓글 영역
         return "board/detail";
@@ -86,7 +98,11 @@ public class BoardController {
 
     @PostMapping("/{id}/delete") // 삭제 처리 : POST /board/3/delete
     public String delete(@PathVariable Long id) {
-        postService.delete(id); // 본인 또는 관리자만
+        try {
+            postService.delete(id); // 본인 또는 관리자만
+        } catch (IllegalStateException e) { // [11주차 연습문제 ②] 신청자가 있는 모집글 → 상세 화면에 안내 메시지
+            return "redirect:/board/" + id + "?deleteError";
+        }
         return "redirect:/board?deleted"; // 목록 + "삭제되었습니다"
     }
 }
