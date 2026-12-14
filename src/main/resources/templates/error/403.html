@@ -5,30 +5,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>403 접근 거부</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
-    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding d-flex align-items-center" style="min-height: 100vh;">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 col-md-8 col-12 mx-auto text-center">
-                    <div class="services-thumb">
-                        <h1 class="text-danger mb-2"><i class="bi-slash-circle me-2"></i>403</h1>
-                        <h3 class="mb-4">접근 권한이 없습니다</h3>
-
-                        <!-- 로그인은 했지만 권한(인가)이 부족할 때 : 시큐리티가 이 화면을 보여 준다 -->
-                        <table class="table text-start align-middle">
-                            <tr><th style="width: 35%;">아이디</th><td sec:authentication="name">student1</td></tr>
-                            <tr><th>내 권한</th><td><code th:text="${#authentication?.authorities?.?[authority.startsWith('ROLE_')]?.![authority]}">[ROLE_USER]</code></td></tr>
-                            <tr><th>요청 주소</th><td><code th:text="${path}">/admin/members</code></td></tr>
-                        </table>
-
-                        <a th:href="@{/}" class="custom-btn btn mt-2">메인으로 돌아가기</a>
-                    </div>
-                </div>
-            </div>
+<body class="pg">
+    <!-- 피그마 '와이어프레임 초안 v1 · 403 접근 거부' : 우주 + 청록 행성 + 떠다니는 캐릭터 -->
+    <main class="space">
+        <div class="space-art"><img class="char" th:src="@{/images/character-voxel.svg}" alt=""></div>
+        <div class="space-text">
+            <h1>앗!</h1>
+            <p class="space-num">403</p>
+            <!-- 로그인은 했지만 권한(인가)이 부족할 때 : 시큐리티가 이 화면을 보여 준다 -->
+            <p>접근 권한이 없어요.<br>로그인은 됐지만, 이 페이지를 볼 수 있는 권한이 부족해요.</p>
+            <dl class="space-info">
+                <dt>아이디</dt><dd sec:authentication="name">student1</dd>
+                <dt>내 권한</dt><dd th:text="${#authentication?.authorities?.?[authority.startsWith('ROLE_')]?.![authority]}">[ROLE_USER]</dd>
+                <dt>요청 주소</dt><dd th:text="${path}">/admin/members</dd>
+            </dl>
+            <div class="space-btns"><a th:href="@{/}" class="space-btn">메인으로 돌아가기</a></div>
         </div>
     </main>
 </body>

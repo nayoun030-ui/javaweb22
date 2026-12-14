@@ -4,50 +4,39 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>회원가입 | 김나연</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding d-flex align-items-center" style="min-height: 100vh;">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-5 col-md-8 col-12 mx-auto">
-                    <div class="services-thumb">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <h2 class="mb-0"><i class="bi-person-plus me-2"></i>회원가입</h2>
-                            <a th:href="@{/}" class="ms-auto">메인으로</a>
-                        </div>
+<body class="pg">
+    <!-- 피그마 '와이어프레임 초안 v1 · 회원가입' : 로그인과 같은 카드 -->
+    <main class="auth">
+        <div class="auth-card">
+            <div class="auth-art"><img th:src="@{/images/login-island.png}" alt=""></div>
+            <div class="auth-body">
+                <a th:href="@{/}" class="auth-back">← 메인으로</a>
+                <h1 class="auth-title"><span class="en">SIGN UP</span>함께 시작해요</h1>
 
-                        <!-- 컨트롤러가 넘긴 오류 메시지 (중복 아이디 등) -->
-                        <div th:if="${error}" th:text="${error}" class="alert alert-danger"></div>
+                <!-- 컨트롤러가 넘긴 오류 메시지 (중복 아이디 등) -->
+                <div th:if="${error}" th:text="${error}" class="bd-alert err"></div>
 
-                        <!-- name 속성 = MemberForm 필드 이름 → 자동 바인딩 / th:action → _csrf 자동 삽입 -->
-                        <form th:action="@{/signup}" method="post" class="custom-form">
-                            <div class="form-floating mb-3">
-                                <input type="text" name="username" id="username" class="form-control" placeholder="아이디"
-                                       th:value="${memberForm?.username}" required>
-                                <label for="username">아이디</label>
-                            </div>
-                            <div class="form-floating mb-3">
-                                <input type="password" name="password" id="password" class="form-control" placeholder="비밀번호" required>
-                                <label for="password">비밀번호</label>
-                            </div>
-                            <div class="form-floating mb-3">
-                                <input type="password" name="passwordConfirm" id="passwordConfirm" class="form-control" placeholder="비밀번호 확인" required>
-                                <label for="passwordConfirm">비밀번호 확인</label>
-                            </div>
-                            <div class="form-floating mb-3">
-                                <input type="text" name="name" id="name" class="form-control" placeholder="이름"
-                                       th:value="${memberForm?.name}" required>
-                                <label for="name">이름</label>
-                            </div>
-                            <button type="submit" class="form-control">가입하기</button>
-                        </form>
-
-                        <p class="mt-4 mb-0 text-center">이미 회원이신가요? <a th:href="@{/login}">로그인</a></p>
+                <!-- name 속성 = MemberForm 필드 이름 → 자동 바인딩 / th:action → _csrf 자동 삽입 -->
+                <form th:action="@{/signup}" method="post" class="auth-form">
+                    <input type="text" name="username" class="auth-input" placeholder="아이디를 입력하세요" aria-label="아이디"
+                           th:value="${memberForm?.username}" required autofocus>
+                    <div class="row2">
+                        <input type="password" name="password" class="auth-input" placeholder="비밀번호" aria-label="비밀번호" required>
+                        <input type="password" name="passwordConfirm" class="auth-input" placeholder="비밀번호 확인" aria-label="비밀번호 확인" required>
                     </div>
-                </div>
+                    <input type="text" name="name" class="auth-input" placeholder="이름을 입력하세요" aria-label="이름"
+                           th:value="${memberForm?.name}" required>
+                    <button type="submit" class="auth-submit">가입하기</button>
+                </form>
+
+                <p class="auth-alt">이미 회원이신가요?<a th:href="@{/login}">로그인</a></p>
+                <div class="auth-foot"><strong>Nayeon</strong><span>프론트엔드 개발자 김나연의<br>포트폴리오 · 스터디 신청</span></div>
             </div>
         </div>
     </main>

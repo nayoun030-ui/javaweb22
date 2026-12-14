@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- 관리자 화면 왼쪽 메뉴 (피그마 '회원 관리' · 'API 버전' 공통) : on = 지금 화면 -->
+<aside th:fragment="side(on)" class="adm-side">
+    <a th:href="@{/}" class="adm-logo"><span class="n">N</span><span><strong>Nayeon</strong><small>관리자</small></span></a>
+    <nav class="adm-nav" aria-label="관리자 메뉴">
+        <a th:href="@{/}">메인</a>
+        <a th:href="@{/board}">게시판</a>
+        <a th:href="@{/admin/members}" th:classappend="${on == 'members'} ? 'on'">회원 관리</a>
+        <a th:href="@{/admin/members-api}" th:classappend="${on == 'api'} ? 'on'">회원 관리 · API 버전</a>
+        <a th:href="@{/mypage}">내 정보</a>
+    </nav>
+    <form th:action="@{/logout}" method="post"><button type="submit"><i class="bi-box-arrow-left me-1"></i>로그아웃</button></form>
+</aside>
+
+<!-- 오른쪽 위 : 지금 로그인한 관리자 -->
+<div th:fragment="me" class="adm-me">
+    <span class="av"></span>
+    <div><strong sec:authentication="name">admin</strong>
+        <code th:text="${#authentication.authorities.?[authority.startsWith('ROLE_')].![authority]}">[ROLE_ADMIN]</code></div>
+</div>
+</body>
+</html>

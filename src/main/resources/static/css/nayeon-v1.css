@@ -142,3 +142,14 @@ a.nv-project:hover .nv-thumb { transform: translateY(-4px); }
   .nv-role-r { padding-right: 22px; padding-left: 18px; }
   .nv-row2 { grid-template-columns: 1fr; }
 }
+
+/* 공통 메뉴(fragments/nav · 피그마 Nav/Global)와 같은 배치 : 왼쪽 About~Contact | 오른쪽 게시판 ~ 로그아웃 */
+@media (min-width: 992px) {
+  .nv-page .navbar .container { max-width: 1280px; padding: 8px 64px; gap: 40px; }
+  .nv-page .navbar-collapse { gap: 24px; }
+  .nv-page .navbar-nav { flex: 1; margin-left: 0 !important; }
+  .nv-page .navbar-nav .nav-link { white-space: nowrap; margin: 0 !important; padding: 8px 12px !important; }
+  .nv-page .navbar-nav .nav-item:nth-child(6) { margin-left: auto; }               /* 게시판부터 오른쪽 */
+  .nv-page .navbar-nav .nav-item:nth-child(n+6):not(:last-child) .nav-link { color: var(--ink); font-weight: 700; }
+  .nv-page .navbar .me-3, .nv-page .navbar .custom-btn { white-space: nowrap; }
+}

@@ -76,6 +76,7 @@
             pick('remaining-cart').forEach(el => { el.textContent = full ? '마감' : m.remaining; el.classList.toggle('full', full); flash(el); });
             pick('badge').forEach(el => { el.textContent = full ? '마감' : '모집 ' + m.appliedCount + '/' + m.capacity; el.classList.toggle('full', full); flash(el); });
             pick('bar').forEach(el => { const pct = m.capacity ? Math.floor(m.appliedCount * 100 / m.capacity) : 0; el.style.width = pct + '%'; el.textContent = pct + '%'; el.classList.toggle('bg-danger', full); });
+            pick('pct').forEach(el => { el.textContent = (m.capacity ? Math.floor(m.appliedCount * 100 / m.capacity) : 0) + '%'; });
             pick('fullmsg').forEach(el => { el.hidden = !full; });
             pick('form').forEach(el => { el.hidden = full; });
         });

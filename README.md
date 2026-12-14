@@ -94,6 +94,12 @@ Spring Boot 기반 개인 포트폴리오 웹 사이트 — 주차별 실습 결
 | 화면 | 상세를 열어 둔 채 다른 사람이 신청 | 새로고침 없이 신청 3 · 남은 자리 2 · 60%, 숫자가 노랗게 반짝 |
 - 강의 제공 코드(`stomp.umd.min.js`)가 없어 `static/js/realtime.js` 에 STOMP 1.2 연결 · 구독을 직접 구현 (CONNECT → CONNECTED → SUBSCRIBE → MESSAGE)
 
+### 화면 디자인 통일 (피그마 '와이어프레임 초안 v1' 적용)
+- [x] 공통 메뉴 : 피그마 컴포넌트 `Nav/Global` → `fragments/nav.html` 하나로 (게시판 · 바구니 · 글쓰기 · 내 정보), 메인 메뉴도 같은 항목 · 배치
+- [x] 게시판 목록 · 상세 · 글쓰기 · 신청 바구니 : 포스터 배너(격자 + 큰 영문) · 모집 카드 · 파스텔 글 카드 — `css/board-v1.css`
+- [x] 로그인 · 회원가입 · 내 정보 · 관리자 회원 관리(기본 / API 버전) · 403 · 404 · 413 — `css/pages-v1.css`, `fragments/admin.html`
+- 실시간(`data-seat*`) · 처리 중 버튼(`data-busy`) · `th:` 로직은 그대로 유지
+
 ## 문제 해결 기록
 - MySQL root 비밀번호 분실 → `mysqld --init-file` 로 재설정 (관리자 권한 PowerShell 필요)
 - 프로젝트 경로는 한글 · OneDrive 경로를 피해 `C:\SPRING_BOOT_학번` 에 생성

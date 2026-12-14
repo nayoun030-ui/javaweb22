@@ -5,96 +5,136 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>게시판 | 김나연</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
-    <link th:href="@{/css/board.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-10 col-12 mx-auto">
-                    <div class="board-bar">
-                        <a th:href="@{/}" class="brand">Nayeon</a>
-                        <a th:href="@{/board}">게시판</a>
-                        <!-- [11주차] 신청 바구니 + 배지 (세션에 담긴 모집글 수) -->
-                        <a sec:authorize="isAuthenticated()" th:href="@{/cart}">신청 바구니 <span class="badge rounded-pill bg-secondary" th:text="${cartCount}">0</span></a>
-                        <span class="ms-auto" sec:authorize="isAuthenticated()"><strong sec:authentication="name">student1</strong>님</span>
-                        <a class="ms-auto" sec:authorize="isAnonymous()" th:href="@{/login}">로그인</a>
-                    </div>
+<body class="bd-page">
+    <!-- 공통 메뉴 (피그마 Nav/Global) -->
+    <header th:replace="~{fragments/nav :: nav}"></header>
 
-                    <div class="services-thumb">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <!-- listTitle : 연습문제 ② "내가 쓴 글" 에서 제목만 바꿔 재사용 -->
-                            <h2 class="mb-0"><i class="bi-card-list me-2"></i><span th:text="${listTitle ?: '게시판'}">게시판</span></h2>
-                            <!-- [10주차] page.totalElements : 전체 글 수 (count SQL) -->
-                            <span class="ms-3 text-muted" th:text="${page != null} ? |전체 ${page.totalElements}개| : |전체 ${posts.size()}개|">전체 0개</span>
-                            <!-- 글쓰기 버튼 : 로그인한 사람에게만 (화면 숨김) + /board/write 는 URL 규칙으로도 로그인 필요 -->
-                            <a sec:authorize="isAuthenticated()" th:href="@{/board/write}"
-                               class="custom-btn btn ms-auto"><i class="bi-pencil me-1"></i>글쓰기</a>
-                        </div>
+    <main class="bd-wrap" th:with="hasKw=${keyword != null and !keyword.isBlank()},
+                                   total=${page != null ? page.totalElements : posts.size()}">
 
-                        <div th:if="${param.deleted}" class="alert alert-success">글이 삭제되었습니다.</div>
-
-                        <!-- [10주차] 검색창 : GET /board?keyword=... (검색어는 서버가 다시 넘겨 줘서 유지된다) -->
-                        <form th:action="@{/board}" method="get" class="board-search">
-                            <input type="text" name="keyword" class="form-control" placeholder="제목 또는 내용 검색"
-                                   th:value="${keyword}">
-                            <button type="submit" class="custom-btn btn"><i class="bi-search me-1"></i>검색</button>
-                            <a th:if="${keyword != null and !keyword.isBlank()}" th:href="@{/board}" class="ms-2">전체 보기</a>
-                        </form>
-                        <p th:if="${keyword != null and !keyword.isBlank()}" class="text-muted small mb-3"
-                           th:text="|'${keyword}' 검색 결과 ${page.totalElements}개|">검색 결과</p>
-
-                        <table class="table align-middle board-table" th:if="${!posts.isEmpty()}">
-                            <thead>
-                                <tr><th class="num">번호</th><th>제목</th><th class="writer">작성자</th><th class="date">작성일</th><th class="views">조회</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="post : ${posts}">
-                                    <td class="num" th:text="${post.id}">1</td>
-                                    <td class="title">
-                                        <!-- [11주차] 모집글 : 제목 앞 "모집 0/5" 또는 "마감" -->
-                                        <span th:if="${post.recruit}" class="recruit-badge" th:attr="data-seat-post=${post.id}" data-seat="badge"
-                                              th:classappend="${post.full} ? 'full'"
-                                              th:text="${post.full} ? '마감' : |모집 ${post.appliedCount}/${post.capacity}|">모집 0/5</span>
-                                        <a th:href="@{/board/{id}(id=${post.id})}" th:text="${post.title}">제목</a>
-                                        <!-- [10주차] 단계 5 : 댓글 수 (@OneToMany comments 가 있어야 동작, 글마다 SQL 1번 → N+1) -->
-                                        <span th:if="${post.comments.size() > 0}" class="comment-count"
-                                              th:text="|[${post.comments.size()}]|">[3]</span>
-                                    </td>
-                                    <!-- 글 → 작성자(Member) → 이름 : @ManyToOne 덕분 -->
-                                    <td class="writer" th:text="${post.author.name}">작성자</td>
-                                    <td class="date" th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-18</td>
-                                    <td class="views" th:text="${post.viewCount}">0</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div th:if="${posts.isEmpty()}" class="board-empty"
-                             th:text="${keyword != null and !keyword.isBlank()} ? '검색 결과가 없습니다.' : '아직 글이 없습니다. 첫 글을 써 보세요!'">아직 글이 없습니다.</div>
-
-                        <!-- [10주차] 페이지 번호 : 화면은 1 부터, 주소(page)는 0 부터 / 검색어가 있으면 링크에도 붙인다 -->
-                        <nav th:if="${page != null and page.totalPages > 1}" class="board-paging"
-                             th:with="hasKw=${keyword != null and !keyword.isBlank()},
-                                      start=${(page.number / 10) * 10},
-                                      end=${T(java.lang.Math).min(start + 9, page.totalPages - 1)}">
-                            <a th:classappend="${page.first} ? 'disabled'"
-                               th:href="${hasKw} ? @{/board(page=${page.number - 1}, keyword=${keyword})} : @{/board(page=${page.number - 1})}">이전</a>
-                            <a th:each="i : ${#numbers.sequence(start, end)}"
-                               th:classappend="${i == page.number} ? 'active'"
-                               th:href="${hasKw} ? @{/board(page=${i}, keyword=${keyword})} : @{/board(page=${i})}"
-                               th:text="${i + 1}">1</a>
-                            <a th:classappend="${page.last} ? 'disabled'"
-                               th:href="${hasKw} ? @{/board(page=${page.number + 1}, keyword=${keyword})} : @{/board(page=${page.number + 1})}">다음</a>
-                            <span class="page-info" th:text="|${page.number + 1} / ${page.totalPages} 페이지|">1 / 11 페이지</span>
-                        </nav>
-                    </div>
+        <!-- 포스터 히어로 (피그마 '게시판 목록' : 격자 + STUDY BOARD ↘ + 캐릭터) -->
+        <section class="bd-poster bd-hero">
+            <div class="bd-hero-text">
+                <p class="bd-display">STUDY<br>BOARD ↘</p>
+                <!-- listTitle : 연습문제 ② "내가 쓴 글" 에서 제목만 바꿔 재사용 -->
+                <h1 th:text="${listTitle ?: '함께 배우는 특강 · 스터디 게시판'}">함께 배우는 특강 · 스터디 게시판</h1>
+                <div class="bd-hero-actions">
+                    <!-- 글쓰기 버튼 : 로그인한 사람에게만 (화면 숨김) + /board/write 는 URL 규칙으로도 로그인 필요 -->
+                    <a sec:authorize="isAuthenticated()" th:href="@{/board/write}" class="bd-btn"><i class="bi-pencil"></i>글쓰기</a>
+                    <!-- [10주차] page.totalElements : 전체 글 수 (count SQL) -->
+                    <span th:text="|전체 ${total}개|">전체 0개</span>
                 </div>
             </div>
+            <img class="bd-hero-char" th:src="@{/images/character-voxel.svg}" alt="">
+        </section>
+
+        <div th:if="${param.deleted}" class="bd-alert ok"><i class="bi-check2"></i>글이 삭제되었습니다.</div>
+
+        <!-- [10주차] 검색창 : GET /board?keyword=... (검색어는 서버가 다시 넘겨 줘서 유지된다) -->
+        <div class="bd-toolbar">
+            <span class="count" th:text="|게시판 · 전체 ${total}개|">게시판 · 전체 0개</span>
+            <form th:action="@{/board}" method="get" class="bd-search" role="search">
+                <input type="text" name="keyword" placeholder="제목 또는 내용 검색" th:value="${keyword}" aria-label="검색어">
+                <button type="submit" class="go" aria-label="검색"><i class="bi-search"></i></button>
+                <a th:href="@{/board}">전체 보기</a>
+            </form>
         </div>
+        <p th:if="${hasKw}" class="bd-result" th:text="|'${keyword}' 검색 결과 ${page.totalElements}개|">검색 결과</p>
+
+        <!-- [11주차] 모집 중인 특강·스터디 : 이번 페이지 글 중 모집글만 카드로 ( .?[조건] = 목록 거르기 ) -->
+        <section class="bd-section" th:unless="${posts.?[recruit].isEmpty()}">
+            <h2 class="bd-h2">모집 중인 특강 · 스터디</h2>
+            <div class="bd-recruits">
+                <article th:each="post, st : ${posts.?[recruit]}" class="rc" th:attr="data-seat-post=${post.id}"
+                         th:classappend="${'t' + (st.index % 3) + (post.full ? ' is-full' : '')}"
+                         th:with="pct=${post.capacity == 0 ? 0 : post.appliedCount * 100 / post.capacity}">
+                    <div class="rc-top">
+                        <!-- 모집 0/5 · 마감 : realtime.js 가 data-seat="badge" 를 새로고침 없이 고친다 -->
+                        <span class="recruit-badge" data-seat="badge" th:classappend="${post.full} ? 'full'"
+                              th:text="${post.full} ? '마감' : |모집 ${post.appliedCount}/${post.capacity}|">모집 0/5</span>
+                        <a class="go" th:href="@{/board/{id}(id=${post.id})}" aria-label="상세 보기"><i class="bi-arrow-up-right"></i></a>
+                    </div>
+                    <p class="meta" th:text="|${#temporals.format(post.createdAt, 'yyyy-MM-dd')} · ${post.author.name}|">2026-11-18 · 김학생</p>
+                    <a class="title" th:href="@{/board/{id}(id=${post.id})}" th:text="${post.title}">[모집] 스프링 스터디</a>
+                    <div class="rc-bar"><div data-seat="bar" th:classappend="${post.full} ? 'bg-danger'" th:style="|width: ${pct}%|"></div></div>
+                    <p class="left">
+                        <span data-seat="fullmsg" th:hidden="${!post.full}">정원이 다 찼어요</span>
+                        <span data-seat="form" th:hidden="${post.full}">남은 <strong data-seat="remaining" th:text="${post.remaining}">5</strong>자리</span>
+                    </p>
+                    <form th:unless="${post.full}" data-seat="form" th:action="@{/cart/{id}(id=${post.id})}" method="post" data-busy="담는 중…">
+                        <button type="submit" class="bd-btn">신청 바구니에 담기</button>
+                    </form>
+                    <span th:if="${post.full}" class="rc-fullbtn">마감</span>
+                </article>
+            </div>
+        </section>
+
+        <!-- 최신 글 : 파스텔 카드 (글 번호 % 4 로 색) -->
+        <section class="bd-section">
+            <h2 class="bd-h2">최신 글</h2>
+            <div class="bd-posts" th:unless="${posts.isEmpty()}">
+                <article th:each="post : ${posts}" class="pc" th:classappend="${'c' + (post.id % 4)}">
+                    <div class="pc-top">
+                        <a class="title" th:href="@{/board/{id}(id=${post.id})}">
+                            <span th:text="${post.title}">제목</span>
+                            <!-- [10주차] 단계 5 : 댓글 수 (@OneToMany comments, 글마다 SQL 1번 → N+1) -->
+                            <span th:if="${post.comments.size() > 0}" class="comment-count" th:text="|[${post.comments.size()}]|">[3]</span>
+                        </a>
+                        <span class="arrow" aria-hidden="true"><i class="bi-arrow-up-right"></i></span>
+                    </div>
+                    <!-- 글 → 작성자(Member) → 이름 : @ManyToOne 덕분 -->
+                    <p class="meta"><span th:text="${post.author.name}">작성자</span><span
+                            th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd')}">2026-11-18</span><span
+                            th:text="|조회 ${post.viewCount}|">조회 0</span></p>
+                    <a class="bd-btn sm" th:href="@{/board/{id}(id=${post.id})}">자세히 보기</a>
+                </article>
+            </div>
+            <div th:if="${posts.isEmpty()}" class="bd-empty"
+                 th:text="${hasKw} ? '검색 결과가 없습니다.' : '아직 글이 없습니다. 첫 글을 써 보세요!'">아직 글이 없습니다.</div>
+        </section>
+
+        <!-- [10주차] 페이지 번호 : 화면은 1 부터, 주소(page)는 0 부터 / 검색어가 있으면 링크에도 붙인다 -->
+        <nav th:if="${page != null and page.totalPages > 1}" class="board-paging" aria-label="페이지"
+             th:with="start=${(page.number / 10) * 10},
+                      end=${T(java.lang.Math).min(start + 9, page.totalPages - 1)}">
+            <a th:classappend="${page.first} ? 'disabled'"
+               th:href="${hasKw} ? @{/board(page=${page.number - 1}, keyword=${keyword})} : @{/board(page=${page.number - 1})}">이전</a>
+            <a th:each="i : ${#numbers.sequence(start, end)}"
+               th:classappend="${i == page.number} ? 'active'"
+               th:href="${hasKw} ? @{/board(page=${i}, keyword=${keyword})} : @{/board(page=${i})}"
+               th:text="${i + 1}">1</a>
+            <a th:classappend="${page.last} ? 'disabled'"
+               th:href="${hasKw} ? @{/board(page=${page.number + 1}, keyword=${keyword})} : @{/board(page=${page.number + 1})}">다음</a>
+            <span class="page-info" th:text="|${page.number + 1} / ${page.totalPages} 페이지|">1 / 11 페이지</span>
+        </nav>
+
+        <!-- 아래 안내 카드 : 로그인한 사람에게만 -->
+        <section class="bd-promos" sec:authorize="isAuthenticated()">
+            <div class="promo">
+                <img th:src="@{/images/character-voxel.svg}" alt="">
+                <div>
+                    <h3>신청 바구니에<br><span th:text="|${cartCount}개|">0개</span> 담겨 있어요</h3>
+                    <p>확정하면 정원이 차기 전에 자리를 잡아요</p>
+                    <a th:href="@{/cart}" class="bd-btn sm">바구니 보기</a>
+                </div>
+            </div>
+            <div class="promo sea">
+                <img th:src="@{/images/character-voxel.svg}" alt="">
+                <div>
+                    <h3>특강 · 스터디를<br>직접 열어 보세요</h3>
+                    <p>모집 인원을 넣으면 모집글이 돼요</p>
+                    <a th:href="@{/board/write}" class="bd-btn sm">글쓰기</a>
+                </div>
+            </div>
+        </section>
     </main>
-    <!-- [12주차] 실시간 : 제목 앞 "모집 n/정원" 배지가 새로고침 없이 바뀐다 -->
+    <!-- [12주차] 실시간 : 모집 카드의 배지 · 남은 자리 · 막대가 새로고침 없이 바뀐다 -->
     <div th:replace="~{fragments/realtime :: realtime}"></div>
 </body>
 </html>

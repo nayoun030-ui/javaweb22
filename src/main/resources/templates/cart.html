@@ -5,83 +5,84 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>신청 바구니 | 김나연</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
-    <link th:href="@{/css/board.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-10 col-12 mx-auto">
-                    <div class="board-bar">
-                        <a th:href="@{/}" class="brand">Nayeon</a>
-                        <a th:href="@{/board}">게시판</a>
-                        <a th:href="@{/cart}">신청 바구니 <span class="badge rounded-pill bg-secondary" th:text="${cartCount}">0</span></a>
-                        <span class="ms-auto"><strong sec:authentication="name">student1</strong>님</span>
-                    </div>
+<body class="bd-page">
+    <header th:replace="~{fragments/nav :: nav}"></header>
 
-                    <!-- 신청 바구니 (세션) : 번호만 담고, 남은 자리는 볼 때마다 DB 에서 새로 -->
-                    <div class="services-thumb mb-4">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <h2 class="mb-0"><i class="bi-basket me-2"></i>신청 바구니</h2>
-                            <span class="ms-3 text-muted" th:text="|${cartPosts.size()}개|">0개</span>
+    <main class="bd-wrap">
+        <!-- 배너 (피그마 '신청 바구니' : 청록 격자 + MY CART) -->
+        <section class="bd-poster bd-banner teal">
+            <span class="pill" th:text="|담은 모집글 ${cartPosts.size()}개|">담은 모집글 0개</span>
+            <h1>신청 바구니</h1>
+            <p class="bd-crumb mb-0"><a th:href="@{/board}">게시판</a> / <strong>신청 바구니</strong></p>
+            <span class="ghost-word" aria-hidden="true">MY CART</span>
+        </section>
+
+        <!-- redirect 후 1회만 표시 (flash) -->
+        <div th:if="${message}" class="bd-alert ok"><i class="bi-check2"></i><span th:text="${message}">확정</span></div>
+        <div th:if="${error}" class="bd-alert err"><strong>!</strong><span th:text="${error}">오류</span></div>
+
+        <!-- 신청 바구니 (세션) : 번호만 담고, 남은 자리는 볼 때마다 DB 에서 새로 -->
+        <div class="bd-cart" th:with="fullCount=${cartPosts.?[full].size()}">
+            <section>
+                <h2 class="bd-h2">담은 모집글 <small th:text="|${cartPosts.size()}개|">0개</small></h2>
+                <div th:each="p : ${cartPosts}" class="ci" th:attr="data-seat-post=${p.id}" th:classappend="${p.full} ? 'is-full'"
+                     th:with="pct=${p.capacity == 0 ? 0 : p.appliedCount * 100 / p.capacity}">
+                    <div class="ci-main">
+                        <a class="title" th:href="@{/board/{id}(id=${p.id})}" th:text="${p.title}">모집글</a>
+                        <div class="nums">
+                            <span th:text="|정원 ${p.capacity}|">정원 5</span>
+                            <span>신청 <span data-seat="applied" th:text="${p.appliedCount}">0</span></span>
+                            <!-- realtime.js : 남은 자리 숫자 또는 "마감" -->
+                            <span class="remaining" data-seat="remaining-cart" th:classappend="${p.full} ? 'full'"
+                                  th:text="${p.full} ? '마감' : ${p.remaining}">5</span>
                         </div>
-
-                        <!-- redirect 후 1회만 표시 (flash) -->
-                        <div th:if="${message}" th:text="${message}" class="alert alert-success"></div>
-                        <div th:if="${error}" th:text="${error}" class="alert alert-danger"></div>
-
-                        <table class="table align-middle board-table cart-table" th:unless="${cartPosts.isEmpty()}">
-                            <thead>
-                                <tr><th>모집글</th><th class="views">정원</th><th class="views">신청</th><th class="views">남은 자리</th><th class="views">빼기</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="p : ${cartPosts}" th:attr="data-seat-post=${p.id}">
-                                    <td class="title"><a th:href="@{/board/{id}(id=${p.id})}" th:text="${p.title}">모집글</a></td>
-                                    <td class="views" th:text="${p.capacity}">5</td>
-                                    <td class="views" data-seat="applied" th:text="${p.appliedCount}">0</td>
-                                    <td class="views remaining" data-seat="remaining-cart" th:classappend="${p.full} ? 'full'"
-                                        th:text="${p.full} ? '마감' : ${p.remaining}">5</td>
-                                    <td class="views">
-                                        <form th:action="@{/cart/{id}/remove(id=${p.id})}" method="post" class="m-0" data-busy="빼는 중…">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">빼기</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div th:if="${cartPosts.isEmpty()}" class="board-empty">바구니가 비어 있습니다. 모집글 상세에서 "바구니 담기"를 눌러 보세요.</div>
-
-                        <!-- 신청 확정 : POST /cart/confirm → @Transactional (하나라도 실패하면 모두 취소) -->
-                        <form th:unless="${cartPosts.isEmpty()}" th:action="@{/cart/confirm}" method="post" class="text-end mt-3" data-busy="신청 확정 중…">
-                            <button type="submit" class="custom-btn btn"><i class="bi-check2-circle me-1"></i>모두 신청 확정</button>
-                        </form>
+                        <div class="ci-bar"><div data-seat="bar" th:style="|width: ${pct}%; font-size: 0|"></div></div>
                     </div>
-
-                    <!-- 내 신청 내역 (DB : enrollments) -->
-                    <div class="services-thumb">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <h4 class="mb-0"><i class="bi-journal-check me-2"></i>내 신청 내역</h4>
-                            <span class="ms-3 text-muted" th:text="|${enrollments.size()}건|">0건</span>
-                        </div>
-                        <table class="table align-middle board-table" th:unless="${enrollments.isEmpty()}">
-                            <thead><tr><th>모집글</th><th class="views">신청 인원</th><th class="date">신청 시간</th></tr></thead>
-                            <tbody>
-                                <tr th:each="e : ${enrollments}">
-                                    <td class="title"><a th:href="@{/board/{id}(id=${e.post.id})}" th:text="${e.post.title}">모집글</a></td>
-                                    <td class="views" th:text="|${e.post.appliedCount}/${e.post.capacity}|">1/5</td>
-                                    <td class="date" th:text="${#temporals.format(e.createdAt, 'yyyy-MM-dd HH:mm')}">시간</td>
-                                    <!-- [11주차 연습문제 ①] 신청 취소 버튼 : POST /cart/enrollments/{id}/cancel -->
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div th:if="${enrollments.isEmpty()}" class="board-empty">아직 신청한 모집글이 없습니다.</div>
-                    </div>
+                    <form th:action="@{/cart/{id}/remove(id=${p.id})}" method="post" data-busy="빼는 중…">
+                        <button type="submit" class="bd-btn ghost sm">빼기</button>
+                    </form>
                 </div>
-            </div>
+                <div th:if="${cartPosts.isEmpty()}" class="bd-empty">바구니가 비어 있습니다. 모집글 상세에서 "신청 바구니에 담기"를 눌러 보세요.</div>
+            </section>
+
+            <!-- 신청 확정 : POST /cart/confirm → @Transactional (하나라도 실패하면 모두 취소) -->
+            <aside class="cart-sum">
+                <h3>신청 확정</h3>
+                <dl>
+                    <div><dt>담은 모집글</dt><dd th:text="|${cartPosts.size()}개|">0개</dd></div>
+                    <div><dt>신청 가능</dt><dd th:text="|${cartPosts.size() - fullCount}개|">0개</dd></div>
+                    <div><dt>마감</dt><dd class="red" th:text="|${fullCount}개|">0개</dd></div>
+                </dl>
+                <form th:unless="${cartPosts.isEmpty()}" th:action="@{/cart/confirm}" method="post" class="m-0" data-busy="신청 확정 중…">
+                    <button type="submit" class="bd-btn"><i class="bi-check2"></i>모두 신청 확정</button>
+                </form>
+                <span th:if="${cartPosts.isEmpty()}" class="bd-btn disabled block">담은 모집글이 없어요</span>
+                <p>하나라도 실패하면 모두 취소돼요<br>(POST /cart/confirm · @Transactional)</p>
+            </aside>
         </div>
+
+        <!-- 내 신청 내역 (DB : enrollments) -->
+        <section>
+            <h2 class="bd-h2">내 신청 내역 <small th:text="|${enrollments.size()}건|">0건</small></h2>
+            <table class="bd-table" th:unless="${enrollments.isEmpty()}">
+                <thead><tr><th>모집글</th><th class="c">신청 인원</th><th class="c">신청 시간</th></tr></thead>
+                <tbody>
+                    <tr th:each="e : ${enrollments}">
+                        <td><a th:href="@{/board/{id}(id=${e.post.id})}" th:text="${e.post.title}">모집글</a></td>
+                        <td class="c" th:text="|${e.post.appliedCount}/${e.post.capacity}|">1/5</td>
+                        <td class="c" th:text="${#temporals.format(e.createdAt, 'yyyy-MM-dd HH:mm')}">시간</td>
+                        <!-- [11주차 연습문제 ①] 신청 취소 버튼 : POST /cart/enrollments/{id}/cancel -->
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${enrollments.isEmpty()}" class="bd-empty">아직 신청한 모집글이 없습니다.</div>
+        </section>
     </main>
     <!-- [12주차] 실시간 : 바구니의 남은 자리 · 마감 -->
     <div th:replace="~{fragments/realtime :: realtime}"></div>

@@ -5,46 +5,45 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>내 정보 | 김나연</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding d-flex align-items-center" style="min-height: 100vh;">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 col-md-8 col-12 mx-auto">
-                    <div class="services-thumb">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <h2 class="mb-0"><i class="bi-person-badge me-2"></i>내 정보</h2>
-                            <a th:href="@{/}" class="ms-auto">메인으로</a>
-                        </div>
+<body class="pg">
+    <header th:replace="~{fragments/nav :: nav}"></header>
 
-                        <!-- DB 에 저장된 값 (MemberController 가 넘긴 member) -->
-                        <table class="table align-middle">
-                            <tr><th style="width: 35%;">번호</th><td th:text="${member.id}">1</td></tr>
-                            <tr><th>아이디</th><td th:text="${member.username}">student1</td></tr>
-                            <tr><th>이름</th><td th:text="${member.name}">김학생</td></tr>
-                            <tr>
-                                <th>권한 (DB)</th>
-                                <td><span class="badge"
-                                          th:classappend="${member.role == 'ADMIN'} ? 'bg-danger' : 'bg-secondary'"
-                                          th:text="${member.role}">USER</span></td>
-                            </tr>
-                            <tr>
-                                <!-- 로그인하는 순간 세션에 복사된 권한 → DB 를 바꿔도 다시 로그인해야 반영 -->
-                                <th>권한 (세션)</th>
-                                <td><code th:text="${#authentication.authorities.?[authority.startsWith('ROLE_')].![authority]}">[ROLE_USER]</code></td>
-                            </tr>
-                        </table>
+    <!-- 피그마 '와이어프레임 초안 v1 · 내 정보' : MY PAGE + 세로 카드
+         sessionRoles : 로그인하는 순간 세션에 복사된 권한 (ROLE_ 만) → DB 를 바꿔도 다시 로그인해야 반영 -->
+    <main class="me" th:with="sessionRoles=${#authentication.authorities.?[authority.startsWith('ROLE_')].![authority]}">
+        <h1 class="me-title">MY PAGE</h1>
+        <p class="me-sub">내 정보</p>
 
-                        <p class="mb-0 small text-muted">
-                            비밀번호는 BCrypt 해시로만 저장되어 화면에 표시하지 않습니다.
-                        </p>
-                    </div>
+        <article class="me-card">
+            <div class="me-in">
+                <div class="me-art" aria-hidden="true"></div>
+                <div class="me-avatar"><img th:src="@{/images/character-voxel.svg}" alt=""></div>
+                <!-- DB 에 저장된 값 (MemberController 가 넘긴 member) -->
+                <h2 class="me-name" th:text="${member.name}">김학생</h2>
+                <p class="me-id" th:text="|@${member.username}|">@student1</p>
+                <div class="me-chips">
+                    <span class="me-chip" th:classappend="${member.role == 'ADMIN'} ? 'admin'">
+                        <span class="dot" th:text="${#strings.substring(member.role, 0, 1)}">U</span><span th:text="${member.role}">USER</span></span>
+                    <span class="me-chip line" th:each="r : ${sessionRoles}" th:text="${r}" title="세션 권한">ROLE_USER</span>
+                </div>
+                <div class="me-stats">
+                    <div><strong th:text="|No.${member.id}|">No.1</strong><span>회원 번호</span></div>
+                    <div><strong th:text="${member.role}">USER</strong><span>권한 (DB)</span></div>
+                    <div><strong th:text="|${sessionRoles.size()}개|">1개</strong><span>세션 권한</span></div>
+                </div>
+                <div class="me-actions">
+                    <a th:href="@{/board}" class="menu" aria-label="게시판"><i class="bi-list"></i></a>
+                    <a th:href="@{/}" class="home">메인으로 돌아가기</a>
                 </div>
             </div>
-        </div>
+        </article>
+        <p class="me-note"><i class="bi-lock-fill me-1"></i>비밀번호는 BCrypt 해시로만 저장되어 화면에 표시하지 않아요.</p>
     </main>
 </body>
 </html>

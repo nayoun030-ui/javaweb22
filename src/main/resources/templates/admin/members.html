@@ -5,67 +5,76 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>회원 관리 | 관리자</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/board-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-10 col-12 mx-auto">
-                    <div class="services-thumb">
-                        <div class="d-flex align-items-center border-bottom mb-4 pb-3">
-                            <h2 class="mb-0 text-danger"><i class="bi-shield-lock me-2"></i>회원 관리</h2>
-                            <span class="ms-3 small text-muted">
-                                관리자 <strong sec:authentication="name">admin</strong>
-                                <code th:text="${#authentication.authorities.?[authority.startsWith('ROLE_')].![authority]}">[ROLE_ADMIN]</code>
-                            </span>
-                            <a th:href="@{/admin/members-api}" class="ms-auto me-3">API 버전으로 보기</a> <!-- [7주차] -->
-                            <a th:href="@{/}">메인으로</a>
-                        </div>
+<body class="pg">
+    <!-- 피그마 '와이어프레임 초안 v1 · 회원 관리' : 왼쪽 메뉴 · 회원 카드 · 오른쪽 현황 -->
+    <div class="adm">
+        <aside th:replace="~{fragments/admin :: side('members')}"></aside>
 
-                        <!-- redirect 후 1회만 표시되는 flash 메시지 (PRG) -->
-                        <div th:if="${message}" th:text="${message}" class="alert alert-success"></div>
-                        <div th:if="${error}" th:text="${error}" class="alert alert-danger"></div>
-
-                        <table class="table align-middle">
-                            <thead>
-                                <tr><th>번호</th><th>아이디</th><th>이름</th><th>권한</th><th>권한 변경</th><th>삭제</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="m : ${members}">
-                                    <td th:text="${m.id}">1</td>
-                                    <td th:text="${m.username}">student1</td>
-                                    <td th:text="${m.name}">김학생</td>
-                                    <td><span class="badge"
-                                              th:classappend="${m.role == 'ADMIN'} ? 'bg-danger' : 'bg-secondary'"
-                                              th:text="${m.role}">USER</span></td>
-                                    <td>
-                                        <!-- POST /admin/members/{id}/role , select name="role" → @RequestParam String role -->
-                                        <form th:action="@{/admin/members/{id}/role(id=${m.id})}" method="post" class="d-flex gap-2 m-0">
-                                            <select name="role" class="form-select form-select-sm" style="width: auto;">
-                                                <option value="USER" th:selected="${m.role == 'USER'}">USER</option>
-                                                <option value="ADMIN" th:selected="${m.role == 'ADMIN'}">ADMIN</option>
-                                                <!-- [6주차 연습문제 ②] 서버 화이트리스트에 MANAGER 를 추가하면 허용된다 -->
-                                                <option value="MANAGER" th:selected="${m.role == 'MANAGER'}">MANAGER</option>
-                                            </select>
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">변경</button>
-                                        </form>
-                                    </td>
-                                    <td>
-                                        <form th:action="@{/admin/members/{id}/delete(id=${m.id})}" method="post" class="m-0"
-                                              onsubmit="return confirm('정말 삭제할까요?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+        <main class="adm-main">
+            <div class="adm-top">
+                <h1><i class="bi-shield-lock me-2"></i>회원 관리</h1>
+                <div class="links">
+                    <a th:href="@{/admin/members-api}">API 버전으로 보기</a> <!-- [7주차] -->
+                    <a th:href="@{/}">메인으로</a>
                 </div>
             </div>
-        </div>
-    </main>
+
+            <div class="adm-head">
+                <h2>MEMBERS</h2><span class="count" th:text="|회원 (${members.size()})|">회원 (8)</span>
+            </div>
+
+            <!-- redirect 후 1회만 표시되는 flash 메시지 (PRG) -->
+            <div th:if="${message}" th:text="${message}" class="bd-alert ok"></div>
+            <div th:if="${error}" th:text="${error}" class="bd-alert err"></div>
+
+            <div class="members">
+                <article th:each="m : ${members}" class="mc" th:classappend="${m.role + (#authentication.name == m.username ? ' is-me' : '')}">
+                    <div class="av"></div>
+                    <div class="nm" th:text="${m.name}">김학생</div>
+                    <div class="sub" th:text="|@${m.username} · No.${m.id}|">@student1 · No.1</div>
+                    <span class="role-chip" th:classappend="${m.role}" th:text="${m.role}">USER</span>
+                    <!-- POST /admin/members/{id}/role , select name="role" → @RequestParam String role -->
+                    <form th:action="@{/admin/members/{id}/role(id=${m.id})}" method="post" th:id="|role-${m.id}|" class="m-0">
+                        <select name="role" aria-label="권한">
+                            <option value="USER" th:selected="${m.role == 'USER'}">USER</option>
+                            <option value="ADMIN" th:selected="${m.role == 'ADMIN'}">ADMIN</option>
+                            <!-- [6주차 연습문제 ②] 서버 화이트리스트에 MANAGER 를 추가하면 허용된다 -->
+                            <option value="MANAGER" th:selected="${m.role == 'MANAGER'}">MANAGER</option>
+                        </select>
+                    </form>
+                    <div class="btns">
+                        <button type="submit" class="ok" th:attr="form=|role-${m.id}|">변경</button>
+                        <form th:action="@{/admin/members/{id}/delete(id=${m.id})}" method="post"
+                              onsubmit="return confirm('정말 삭제할까요?');">
+                            <button type="submit" class="del">삭제</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </main>
+
+        <aside class="adm-aside">
+            <div th:replace="~{fragments/admin :: me}"></div>
+            <h3>회원 현황</h3>
+            <div class="adm-stats">
+                <div><span>전체 회원</span><strong th:text="${members.size()}">8</strong></div>
+                <div class="r"><span>관리자</span><strong th:text="${members.?[role == 'ADMIN'].size()}">1</strong></div>
+                <div class="t"><span>일반 회원</span><strong th:text="${members.?[role == 'USER'].size()}">6</strong></div>
+                <div class="v"><span>매니저 (6주차)</span><strong th:text="${members.?[role == 'MANAGER'].size()}">1</strong></div>
+            </div>
+            <h3>관리 규칙</h3>
+            <div class="rule"><div><strong>글 · 댓글이 있는 회원</strong><span>삭제할 수 없어요 (deleteMember 보호)</span></div><em>보호됨</em></div>
+            <div class="rule"><div><strong>권한 변경</strong><span>다시 로그인해야 세션에 반영돼요</span></div><em class="info">안내</em></div>
+            <div class="rule"><div><strong>자기 자신 삭제 · 강등 막기</strong><span>6주차 연습문제 ①</span></div><em class="ex">연습문제</em></div>
+            <div class="rule"><div><strong>MANAGER 권한 허용</strong><span>6주차 연습문제 ② · 화이트리스트</span></div><em class="ex">연습문제</em></div>
+            <div class="rule"><div><strong>삭제 전 확인 창</strong><span>"정말 삭제할까요?"</span></div><em class="no">확인</em></div>
+        </aside>
+    </div>
 </body>
 </html>

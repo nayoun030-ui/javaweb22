@@ -4,24 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>413 파일이 너무 큽니다</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
-    <link th:href="@{/css/bootstrap-icons.css}" rel="stylesheet">
-    <link th:href="@{/css/templatemo-first-portfolio-style.css}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <link th:href="@{/css/nayeon-v1.css}" rel="stylesheet">
+    <link th:href="@{/css/pages-v1.css}" rel="stylesheet">
 </head>
-<body>
-    <main class="section-padding d-flex align-items-center" style="min-height: 100vh;">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6 col-md-8 col-12 mx-auto text-center">
-                    <div class="services-thumb">
-                        <h1 class="mb-2 text-warning"><i class="bi-file-earmark-x me-2"></i>413</h1>
-                        <h3 class="mb-3">파일이 너무 큽니다</h3>
-                        <!-- [11주차] max-file-size (파일 1개) 또는 max-request-size (요청 전체) 를 넘었을 때 -->
-                        <p class="text-muted mb-4">포스터는 한 개에 <strong>5MB</strong>까지 올릴 수 있습니다.<br>사진 크기를 줄여서 다시 시도해 주세요.</p>
-                        <a href="javascript:history.back()" class="custom-btn custom-border-btn btn me-2">이전으로</a>
-                        <a th:href="@{/board}" class="custom-btn btn">게시판</a>
-                    </div>
-                </div>
+<body class="pg">
+    <!-- 피그마 '와이어프레임 초안 v1 · 413 파일이 너무 큼' : 검은 우주 + 주황 행성 -->
+    <main class="space amber">
+        <div class="space-art"><img class="char" th:src="@{/images/character-voxel.svg}" alt=""></div>
+        <div class="space-text">
+            <h1>너무 무거워요</h1>
+            <p class="space-num">413</p>
+            <!-- [11주차] max-file-size (파일 1개) 또는 max-request-size (요청 전체) 를 넘었을 때 -->
+            <p>파일이 너무 큽니다.<br>포스터는 한 개에 5MB 까지 올릴 수 있어요.<br>사진 크기를 줄여서 다시 시도해 주세요.</p>
+            <dl class="space-info">
+                <dt>파일 1개</dt><dd>5MB 까지</dd>
+                <dt>요청 전체</dt><dd>10MB 까지</dd>
+                <dt>허용 형식</dt><dd>jpg · png · gif · webp</dd>
+            </dl>
+            <div class="space-btns">
+                <a href="javascript:history.back()" class="space-btn">이전으로</a>
+                <a th:href="@{/board}" class="space-btn fill">게시판</a>
             </div>
         </div>
     </main>
